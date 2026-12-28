@@ -1,20 +1,32 @@
 {
   "name": "福科心靈樹洞",
   "short_name": "心靈樹洞",
+  "description": "福科國中專屬的心情陪伴、減壓碎紙與輔導關懷小樹洞",
+  "lang": "zh-TW",
   "start_url": "./index.html",
+  "scope": "./",
   "display": "standalone",
-  "background_color": "#ffffff",
-  "theme_color": "#8ba7d6",
+  "orientation": "portrait",
+  "background_color": "#f5f7ec",
+  "theme_color": "#7c98b6",
   "icons": [
     {
-      "src": "icon.png",
+      "src": "icon-192.png",
       "sizes": "192x192",
-      "type": "image/png"
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
     },
     {
       "src": "icon.png",
-      "sizes": "512x512",
-      "type": "image/png"
+      "sizes": "1024x1024",
+      "type": "image/png",
+      "purpose": "any"
     }
   ]
 }
