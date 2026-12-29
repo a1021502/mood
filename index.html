@@ -34,12 +34,10 @@
     --accent-hover: #c57556;
     --accent-soft: #fdf2ec;
     --wood: #6e5543;
-    --ink: #5b483a;
     --danger: #c95656;
     --danger-hover: #b24242;
     --danger-soft: #fdf0f0;
     --amber-text: #a16207;
-    --green-text: #276749;
 
     --text-main: #3a4350;
     --text-muted: #667282;
@@ -70,7 +68,6 @@
   body {
     font-family: var(--font-main);
     background: linear-gradient(135deg, #f4f6ea 0%, #e4eff6 38%, #f5ece5 72%, #e6f0ea 100%);
-    background-attachment: fixed;
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -97,6 +94,13 @@
     margin-bottom: 6px;
     filter: drop-shadow(0 3px 4px rgba(91, 72, 58, 0.1));
     transition: transform 0.25s ease;
+  }
+  .hd-title-mood-svg {
+    width: 38px;
+    height: 38px;
+    display: inline-block;
+    flex-shrink: 0;
+    filter: drop-shadow(0 2px 4px rgba(91, 72, 58, 0.1));
   }
   .btn-mood:hover .hd-mood-svg,
   .btn-mood.selected .hd-mood-svg {
@@ -1174,6 +1178,63 @@
     align-items: center;
     gap: 6px;
   }
+  .char-counter {
+    text-align: right;
+    font-size: 0.76rem;
+    color: var(--text-light);
+    margin-top: 4px;
+    transition: color 0.2s;
+  }
+  .char-counter.near-limit {
+    color: var(--accent-hover);
+    font-weight: 700;
+  }
+  .sync-retry-banner {
+    display: none;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+    background: #fff7ed;
+    border: 1.5px solid #f4b78a;
+    color: #9a471a;
+    padding: 12px 15px;
+    border-radius: 16px;
+    margin-bottom: 16px;
+    font-size: 0.87rem;
+    line-height: 1.5;
+  }
+  .sync-retry-banner.show {
+    display: flex;
+  }
+  .btn-retry-sync {
+    background: var(--accent);
+    color: #ffffff;
+    border: none;
+    border-radius: var(--radius-pill);
+    padding: 6px 14px;
+    font-size: 0.82rem;
+    font-weight: 700;
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+  .btn-retry-sync:hover {
+    background: var(--accent-hover);
+  }
+  .final-error-hint {
+    display: none;
+    margin-top: 10px;
+    padding: 10px 14px;
+    border-radius: 14px;
+    background: var(--danger-soft);
+    border: 1px solid #e99a9a;
+    color: var(--danger-hover);
+    font-size: 0.85rem;
+    line-height: 1.55;
+  }
+  .final-error-hint.show {
+    display: block;
+  }
 
   .support-footer {
     margin-top: 26px;
@@ -1715,7 +1776,7 @@
 <!-- 3. 碎紙完成彈窗 -->
 <div id="success-overlay" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="shred-success-title">
   <div class="modal-card">
-    <div data-hd-icon="sparkleHero" data-hero="true"></div>
+    <div data-hd-icon="sparkleHero"></div>
     <h2 id="shred-success-title" style="color: var(--sage-dark); font-size: 1.45rem;">煩惱已粉碎！</h2>
     <p style="color: var(--text-muted); line-height: 1.65; margin: 10px 0 0;">
       那些沉重的念頭已經變輕了。<br>深呼吸一口氣，你現在很安全 <span data-hd-icon="leaf" data-size="18"></span>
@@ -1727,7 +1788,7 @@
 <!-- 4. 最終感謝全螢幕彈窗 -->
 <div id="final-thank-you-overlay" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="thank-you-title">
   <div class="modal-card">
-    <div data-hd-icon="loveLetterHero" data-hero="true"></div>
+    <div data-hd-icon="loveLetterHero"></div>
     <h2 id="thank-you-title" style="color: var(--text-main); font-size: 1.5rem;">訊息已送達樹洞</h2>
     <p style="color: var(--text-muted); line-height: 1.7; margin: 10px 0 22px;">
       謝謝你願意把心事交給我們。<br>
@@ -1754,8 +1815,8 @@
 
 <div id="toast" role="status" aria-live="polite"></div>
 
-<!-- 6. 主互動卡片 -->
-<main class="card">
+<!-- 6. 主互動卡片（聲明遮罩顯示期間先 inert，確保鍵盤無障礙焦點隔離） -->
+<main id="main-card" class="card" inert>
   <div class="progress-wrapper" aria-label="填寫進度">
     <div class="progress-container">
       <div class="dot active" id="dot-0"></div>
@@ -1869,6 +1930,7 @@
       </p>
       <p class="shredder-subnote">把討厭的想法打在這裡碎掉吧（為了守護你的安全，文字也會由輔導老師留意）。</p>
       <textarea id="worry-text" class="shredder-textarea" rows="2" maxlength="300" placeholder="把煩人的想法打在這裡，按右下角粉碎它⋯"></textarea>
+      <div id="worry-char-counter" class="char-counter">0 / 300</div>
       <div class="shredder-footer">
         <span id="shred-count-badge" class="shred-count-badge"></span>
         <button type="button" id="btn-shred" class="btn-shred" onclick="shredWorry()">
@@ -1909,6 +1971,10 @@
 
   <!-- Step 4: 結果與心靈陪伴 -->
   <section id="step-4" class="step">
+    <div id="sync-retry-banner" class="sync-retry-banner" role="alert">
+      <span>目前網路不太穩定，剛才的心情紀錄尚未傳送到輔導室，連網後請點右側重試。</span>
+      <button type="button" id="btn-retry-sync" class="btn-retry-sync" onclick="retrySaveData()">重新傳送 ↻</button>
+    </div>
     <div id="result-area"></div>
 
     <!-- 4-4-6 樹洞深呼吸放鬆圈 -->
@@ -1985,6 +2051,8 @@
         <span>還想跟老師說什麼嗎？</span>
       </h4>
       <textarea id="final-msg" style="min-height: 88px; resize: vertical;" maxlength="1000" placeholder="這裡可以寫任何你想說的、想問的⋯"></textarea>
+      <div id="final-char-counter" class="char-counter">0 / 1000</div>
+      <div id="final-error-hint" class="final-error-hint" role="alert"></div>
       <button type="button" id="btn-final-send" class="btn-action" style="margin-top: 12px; padding: 13px;" onclick="sendFinalMsg(this)">
         <span>送出給老師</span>
         <span data-hd-icon="heartLight" data-size="18"></span>
@@ -2201,10 +2269,10 @@ function renderHandIcon(name, size = 20, extraClass = '') {
   const isHero = name.endsWith('Hero');
   const isMood = name.startsWith('mood_');
   const vb = isHero ? '0 0 64 64' : (isMood ? '0 0 48 48' : '0 0 24 24');
-  const cls = isHero
-    ? `hd-hero-svg ${extraClass}`.trim()
-    : (isMood ? `hd-mood-svg ${extraClass}`.trim() : `hd-icon ${extraClass}`.trim());
-  const dims = isHero || isMood ? '' : ` width="${size}" height="${size}"`;
+  let cls = `hd-icon ${extraClass}`.trim();
+  if (isHero) cls = `hd-hero-svg ${extraClass}`.trim();
+  else if (isMood) cls = `${extraClass || 'hd-mood-svg'}`.trim();
+  const dims = (isHero || isMood) ? '' : ` width="${size}" height="${size}"`;
   return `<svg class="${cls}"${dims} viewBox="${vb}" fill="none" aria-hidden="true">${body}</svg>`;
 }
 
@@ -2268,7 +2336,8 @@ function showToast(msg, duration = 3000) {
    ========================================================= */
 const moodApp = {
   user: { id: '', name: '' },
-  data: { emotion: null, intensity: 5, battery: 50, action: '', note: '', needTalk: false, risk: null },
+  data: { emotion: null, intensity: 5, battery: 50, action: '', note: '', needTalk: false, risk: null, checkedRiskIndices: [] },
+  lastUnsyncedRecord: null,
   shredCount: 0,
   warnedUnshreddedWorry: false,
   isSubmitting: false,
@@ -2601,16 +2670,33 @@ function toggleMusic() {
 /* =========================================================
    初始化與共用裝置防殘留保護（含 bfcache 還原清空）
    ========================================================= */
+function setMainInert(isInert) {
+  const mainEl = document.getElementById('main-card');
+  if (mainEl) mainEl.inert = Boolean(isInert);
+}
+
+function updateCharCounter(textareaId, counterId, maxLen) {
+  const area = document.getElementById(textareaId);
+  const counter = document.getElementById(counterId);
+  if (!area || !counter) return;
+  const len = area.value.length;
+  counter.textContent = `${len} / ${maxLen}`;
+  counter.classList.toggle('near-limit', len >= Math.floor(maxLen * 0.85));
+}
+
 function clearAllFormFields() {
   ['sid', 'sname', 'small-step-note', 'worry-text', 'final-msg'].forEach((id) => {
     const el = document.getElementById(id);
     if (el) el.value = '';
   });
+  updateCharCounter('worry-text', 'worry-char-counter', 300);
+  updateCharCounter('final-msg', 'final-char-counter', 1000);
   const talkCb = document.getElementById('need-talk');
   if (talkCb) talkCb.checked = false;
   syncTalkHighlight();
   moodApp.user = { id: '', name: '' };
-  moodApp.data = { emotion: null, intensity: 5, battery: 50, action: '', note: '', needTalk: false, risk: null };
+  moodApp.data = { emotion: null, intensity: 5, battery: 50, action: '', note: '', needTalk: false, risk: null, checkedRiskIndices: [] };
+  moodApp.lastUnsyncedRecord = null;
   moodApp.shredCount = 0;
   moodApp.warnedUnshreddedWorry = false;
 }
@@ -2638,6 +2724,7 @@ window.addEventListener('load', () => {
   const sidEl = document.getElementById('sid');
   const snameEl = document.getElementById('sname');
   const worryEl = document.getElementById('worry-text');
+  const finalMsgEl = document.getElementById('final-msg');
 
   sidEl.addEventListener('input', () => {
     const normalized = normalizeFullWidthDigits(sidEl.value);
@@ -2652,6 +2739,12 @@ window.addEventListener('load', () => {
   });
   worryEl.addEventListener('input', () => {
     moodApp.warnedUnshreddedWorry = false;
+    updateCharCounter('worry-text', 'worry-char-counter', 300);
+  });
+  finalMsgEl.addEventListener('input', () => {
+    updateCharCounter('final-msg', 'final-char-counter', 1000);
+    const errEl = document.getElementById('final-error-hint');
+    if (errEl) errEl.classList.remove('show');
   });
 
   document.addEventListener('keydown', (e) => {
@@ -2690,9 +2783,11 @@ function initConsentOverlay() {
 
   if (APP_CONFIG.REMEMBER_CONSENT_IN_SESSION && safeSessionGet('du_consent_agreed') === 'true') {
     overlay.style.display = 'none';
+    setMainInert(false);
     return;
   }
 
+  setMainInert(true);
   let timeLeft = APP_CONFIG.CONSENT_SECONDS;
   btn.disabled = true;
   btn.textContent = `請閱讀內容 (${timeLeft})`;
@@ -2715,6 +2810,7 @@ function initConsentOverlay() {
     overlay.style.opacity = '0';
     setTimeout(() => {
       overlay.style.display = 'none';
+      setMainInert(false);
       const sidInput = document.getElementById('sid');
       if (sidInput) sidInput.focus();
     }, 450);
@@ -2777,7 +2873,7 @@ function selectEmotion(emotion, btn) {
   document.querySelectorAll('.btn-mood').forEach((b) => b.classList.remove('selected'));
   btn.classList.add('selected');
 
-  document.getElementById('step2-title').innerHTML = `<span>今日氣象：${escapeHTML(emotion.weather)}</span><span style="display:inline-flex;width:36px;height:36px;">${renderHandIcon(emotion.iconKey).replace('hd-mood-svg', 'hd-icon')}</span>`;
+  document.getElementById('step2-title').innerHTML = `<span>今日氣象：${escapeHTML(emotion.weather)}</span>${renderHandIcon(emotion.iconKey, 38, 'hd-title-mood-svg')}`;
 
   setSliderScaleLabels(emotion.tone === 'positive');
   updateSlider(document.getElementById('intensity').value);
@@ -2890,6 +2986,7 @@ function shredWorry() {
   paper.textContent = displayStr;
   paper.classList.remove('shredding');
   stripsZone.innerHTML = '';
+  setMainInert(true);
   overlay.style.display = 'flex';
 
   const wasMusicPlaying = soundEngine.isPlaying;
@@ -2914,6 +3011,7 @@ function shredWorry() {
   moodApp.data.note += ` [碎紙機: ${text}]`;
   moodApp.shredCount += 1;
   textarea.value = '';
+  updateCharCounter('worry-text', 'worry-char-counter', 300);
   const countBadge = document.getElementById('shred-count-badge');
   if (countBadge) {
     countBadge.innerHTML = `${renderHandIcon('sparkle', 15)}<span>已粉碎 ${moodApp.shredCount} 個煩惱</span>`;
@@ -2948,6 +3046,7 @@ function createRealStrip(container) {
 
 function closeSuccessOverlay() {
   document.getElementById('success-overlay').classList.remove('open');
+  setMainInert(false);
 }
 
 /* =========================================================
@@ -2995,15 +3094,26 @@ function updateRiskCounter() {
 function renderRiskList() {
   const list = document.getElementById('risk-list');
   list.innerHTML = '';
-  moodApp.riskQuestions.forEach((q) => {
+  const prevChecked = new Set(moodApp.data.checkedRiskIndices || []);
+  moodApp.riskQuestions.forEach((q, idx) => {
     const item = document.createElement('label');
     item.className = q.isRedFlag ? 'risk-item red-flag' : 'risk-item';
 
     const cb = document.createElement('input');
     cb.type = 'checkbox';
+    cb.dataset.idx = String(idx);
     if (q.isRedFlag) cb.dataset.red = 'true';
+    if (prevChecked.has(idx)) {
+      cb.checked = true;
+      item.classList.add('checked');
+    }
     cb.addEventListener('change', () => {
       item.classList.toggle('checked', cb.checked);
+      const selected = [];
+      document.querySelectorAll('#risk-list input:checked').forEach((el) => {
+        selected.push(Number(el.dataset.idx));
+      });
+      moodApp.data.checkedRiskIndices = selected;
       updateRiskCounter();
     });
 
@@ -3260,6 +3370,56 @@ function copyLineId() {
 /* =========================================================
    雲端直傳（共用裝置無痕設計；維持後端風險符號欄位 100% 相容）
    ========================================================= */
+function postRecordToCloud(record, isRetry = false) {
+  const retryBanner = document.getElementById('sync-retry-banner');
+  const retryBtn = document.getElementById('btn-retry-sync');
+
+  if (typeof navigator !== 'undefined' && navigator.onLine === false) {
+    moodApp.lastUnsyncedRecord = record;
+    if (retryBanner) retryBanner.classList.add('show');
+    showToast('目前裝置處於離線狀態，連網後請點上方「重新傳送」喔', 4500);
+    return;
+  }
+
+  if (retryBtn && isRetry) {
+    retryBtn.disabled = true;
+    retryBtn.textContent = '傳送中⋯';
+  }
+  showToast(isRetry ? '正在重新傳送給老師⋯' : '心情已收進樹洞，正在安全傳送給老師');
+
+  fetch(APP_CONFIG.GOOGLE_SCRIPT_URL, {
+    method: 'POST',
+    mode: 'no-cors',
+    keepalive: true,
+    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+    body: JSON.stringify(record)
+  })
+  .then(() => {
+    moodApp.lastUnsyncedRecord = null;
+    if (retryBanner) retryBanner.classList.remove('show');
+    if (retryBtn) {
+      retryBtn.disabled = false;
+      retryBtn.textContent = '重新傳送 ↻';
+    }
+    showToast('紀錄已安全送達輔導室樹洞', 2400);
+  })
+  .catch((err) => {
+    console.error('雲端上傳失敗：', err);
+    moodApp.lastUnsyncedRecord = record;
+    if (retryBanner) retryBanner.classList.add('show');
+    if (retryBtn) {
+      retryBtn.disabled = false;
+      retryBtn.textContent = '重新傳送 ↻';
+    }
+    showToast('目前網路連線不太穩定，可稍後點上方按鈕重試或直接找輔導老師喔', 4500);
+  });
+}
+
+function retrySaveData() {
+  if (!moodApp.lastUnsyncedRecord) return;
+  postRecordToCloud(moodApp.lastUnsyncedRecord, true);
+}
+
 function saveData(isHighRisk) {
   let riskLabel = '🟢 一般';
   if (moodApp.data.risk) {
@@ -3284,30 +3444,34 @@ function saveData(isHighRisk) {
     note: finalNote
   };
 
-  showToast('心情已收進樹洞，正在安全傳送給老師');
+  postRecordToCloud(record, false);
+}
 
-  fetch(APP_CONFIG.GOOGLE_SCRIPT_URL, {
-    method: 'POST',
-    mode: 'no-cors',
-    keepalive: true,
-    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-    body: JSON.stringify(record)
-  })
-  .then(() => {
-    showToast('紀錄已安全送達輔導室樹洞', 2400);
-  })
-  .catch((err) => {
-    console.error('雲端上傳失敗：', err);
-    showToast('目前網路連線不太穩定，請稍後再試或直接找輔導老師喔', 4500);
-  });
+function restoreFinalSendBtn(btn) {
+  if (!btn) return;
+  btn.disabled = false;
+  btn.innerHTML = `<span>送出給老師</span>${renderHandIcon('heartLight', 18)}`;
 }
 
 function sendFinalMsg(btn) {
   const textarea = document.getElementById('final-msg');
+  const errHint = document.getElementById('final-error-hint');
   const msg = textarea.value.trim();
   if (!msg) {
     showToast('內容還是空的喔～');
     textarea.focus();
+    return;
+  }
+
+  if (errHint) errHint.classList.remove('show');
+
+  // 離線防呆：絕不清空學生文字，也不誤跳「已送達」謝卡
+  if (typeof navigator !== 'undefined' && navigator.onLine === false) {
+    if (errHint) {
+      errHint.textContent = '目前裝置沒有網路，你的留言還好好保留在框框裡沒有遺失！連上網路後再按一次送出，或直接到輔導室找老師喔。';
+      errHint.classList.add('show');
+    }
+    showToast('目前處於離線狀態，留言已為你保留', 4000);
     return;
   }
 
@@ -3323,6 +3487,7 @@ function sendFinalMsg(btn) {
     time: new Date().toLocaleString('zh-TW')
   };
 
+  let sendFailed = false;
   const fetchPromise = fetch(APP_CONFIG.GOOGLE_SCRIPT_URL, {
     method: 'POST',
     mode: 'no-cors',
@@ -3331,14 +3496,26 @@ function sendFinalMsg(btn) {
     body: JSON.stringify(updateData)
   }).catch((err) => {
     console.error('雲端補留言失敗：', err);
-    showToast('網路連線不太穩定，若有急事請直接找輔導老師喔');
+    sendFailed = true;
   });
 
-  const timeoutPromise = new Promise((resolve) => setTimeout(resolve, 2500));
+  const timeoutPromise = new Promise((resolve) => setTimeout(resolve, 4000));
 
   Promise.race([fetchPromise, timeoutPromise]).then(() => {
+    if (sendFailed) {
+      restoreFinalSendBtn(btn);
+      if (errHint) {
+        errHint.textContent = '剛才網路不太穩定，傳送失敗了；你的留言還好好保留在框框裡，請稍後再按一次「送出給老師」，或直接找輔導老師聊聊。';
+        errHint.classList.add('show');
+      }
+      showToast('傳送失敗，留言已為你保留，請重試', 4200);
+      return;
+    }
+
     textarea.value = '';
+    updateCharCounter('final-msg', 'final-char-counter', 1000);
     breathingCtrl.stop();
+    setMainInert(true);
     document.getElementById('final-thank-you-overlay').classList.add('open');
     if (btn) {
       btn.textContent = '已送出給老師';
