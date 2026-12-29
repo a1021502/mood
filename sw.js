@@ -1,4 +1,4 @@
-const CACHE_NAME = 'mood-treehole-v4';
+const CACHE_NAME = 'mood-treehole-v5';
 const STATIC_ASSETS = [
   './',
   './index.html',
