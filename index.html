@@ -21,7 +21,7 @@
 
 <style>
   /* =========================================================
-     福科心靈樹洞 v3.0 — 繪本祕密花園・星光樹屋視覺系統
+     福科心靈樹洞 v4.0 — 星光樹屋・水彩繪本動態劇場視覺系統
      ========================================================= */
   :root {
     --primary: #6c8db5;
@@ -46,9 +46,9 @@
     --text-light: #8994a5;
 
     --glass-bg: rgba(255, 253, 248, 0.89);
-    --glass-surface: rgba(255, 255, 255, 0.78);
-    --glass-border: rgba(255, 255, 255, 0.94);
-    --glass-shadow: 0 18px 48px rgba(68, 82, 102, 0.13);
+    --glass-surface: rgba(255, 255, 255, 0.8);
+    --glass-border: rgba(255, 255, 255, 0.95);
+    --glass-shadow: 0 20px 54px rgba(68, 82, 102, 0.14);
 
     --radius-card: 34px;
     --radius-box: 22px;
@@ -58,11 +58,7 @@
     --font-hand: 'LXGW WenKai TC', 'Caveat', 'Zen Maru Gothic', cursive;
   }
 
-  * {
-    box-sizing: border-box;
-    -webkit-tap-highlight-color: transparent;
-  }
-
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
   html { scroll-behavior: smooth; }
 
   body {
@@ -74,14 +70,14 @@
     min-height: 100vh;
     min-height: 100dvh;
     margin: 0;
-    padding: 20px 16px 52px;
+    padding: 20px 16px 56px;
     color: var(--text-main);
     overflow-x: hidden;
     position: relative;
-    transition: background 1s ease;
+    transition: background 1.1s ease;
   }
 
-  /* 即時繪本天氣粒子畫布（10 種情緒氣候聯動） */
+  /* 多層互動繪本天氣畫布（含游標星塵軌跡＆可戳破泡泡） */
   #weather-canvas {
     position: fixed;
     inset: 0;
@@ -94,50 +90,55 @@
   .ambient-orb {
     position: fixed;
     border-radius: 50%;
-    filter: blur(68px);
-    opacity: 0.42;
+    filter: blur(72px);
+    opacity: 0.44;
     pointer-events: none;
     z-index: 0;
     will-change: transform;
-    transition: background-color 1s ease;
+    transition: background-color 1.1s ease;
   }
   .orb-1 {
-    width: 340px; height: 340px;
+    width: 360px; height: 360px;
     background-color: #d8e7c8;
-    top: -90px; left: -90px;
+    top: -100px; left: -100px;
     animation: orbDrift 18s ease-in-out infinite alternate;
   }
   .orb-2 {
-    width: 390px; height: 390px;
+    width: 400px; height: 400px;
     background-color: #c7dff5;
     bottom: -120px; right: -100px;
     animation: orbDrift 22s ease-in-out infinite alternate-reverse;
   }
   @keyframes orbDrift {
     from { transform: translate3d(0, 0, 0) scale(1); }
-    to { transform: translate3d(34px, 24px, 0) scale(1.08); }
+    to { transform: translate3d(38px, 26px, 0) scale(1.1); }
   }
 
-  /* 手繪 SVG 基礎與微動態 */
+  /* =========================================================
+     手繪 SVG 活體微動畫系統（每款角色皆具獨立細節動態）
+     ========================================================= */
   .hd-icon { display: inline-block; vertical-align: -0.22em; flex-shrink: 0; }
   .hd-mood-svg {
-    width: 58px; height: 58px;
-    display: block; margin-bottom: 6px;
-    filter: drop-shadow(0 4px 6px rgba(91, 72, 58, 0.12));
-    transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+    width: 62px; height: 62px;
+    display: block; margin-bottom: 5px;
+    filter: drop-shadow(0 5px 8px rgba(91, 72, 58, 0.13));
+    transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+    overflow: visible;
   }
   .btn-mood:hover .hd-mood-svg,
-  .btn-mood.selected .hd-mood-svg { transform: scale(1.1) rotate(-3deg); }
+  .btn-mood.selected .hd-mood-svg { transform: scale(1.12) translateY(-3px) rotate(-2deg); }
 
   .hd-title-mood-svg {
-    width: 44px; height: 44px;
+    width: 48px; height: 48px;
     display: inline-block; flex-shrink: 0;
-    filter: drop-shadow(0 3px 5px rgba(91, 72, 58, 0.12));
+    filter: drop-shadow(0 3px 6px rgba(91, 72, 58, 0.13));
+    overflow: visible;
   }
   .hd-hero-svg {
-    width: 68px; height: 68px;
+    width: 76px; height: 76px;
     display: block; margin: 0 auto 10px;
-    filter: drop-shadow(0 5px 12px rgba(91, 72, 58, 0.14));
+    filter: drop-shadow(0 6px 14px rgba(91, 72, 58, 0.15));
+    overflow: visible;
   }
   .hd-title-inline {
     display: flex; width: 100%; align-items: center; justify-content: center;
@@ -145,118 +146,190 @@
   }
   .inline-row { display: inline-flex; align-items: center; gap: 6px; }
 
+  /* SVG 內部微動畫 Keyframes */
+  .svg-spin-slow { transform-box: fill-box; transform-origin: center; animation: svgSpin 14s linear infinite; }
+  .svg-spin-med { transform-box: fill-box; transform-origin: center; animation: svgSpin 7s linear infinite; }
+  .svg-bob { transform-box: fill-box; transform-origin: center; animation: svgBob 2.8s ease-in-out infinite; }
+  .svg-pulse { transform-box: fill-box; transform-origin: center; animation: svgPulse 2.2s ease-in-out infinite; }
+  .svg-heart-rise { transform-box: fill-box; transform-origin: center; animation: svgHeartRise 2.6s ease-in-out infinite; }
+  .svg-drop-fall { transform-box: fill-box; transform-origin: center; animation: svgDropFall 2.2s ease-in infinite; }
+  .svg-steam-rise { transform-box: fill-box; transform-origin: center; animation: svgSteamRise 2s ease-out infinite; }
+  .svg-bubble-float { transform-box: fill-box; transform-origin: center; animation: svgBubbleFloat 3s ease-in-out infinite; }
+  .svg-sway { transform-box: fill-box; transform-origin: bottom center; animation: svgSway 4.2s ease-in-out infinite; }
+  .svg-twinkle { transform-box: fill-box; transform-origin: center; animation: svgTwinkle 2.4s ease-in-out infinite; }
+
+  @keyframes svgSpin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+  @keyframes svgBob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-3px); } }
+  @keyframes svgPulse { 0%, 100% { transform: scale(1); opacity: 0.92; } 50% { transform: scale(1.1); opacity: 1; } }
+  @keyframes svgHeartRise { 0%, 100% { transform: translateY(0) scale(1); } 50% { transform: translateY(-3.5px) scale(1.12); } }
+  @keyframes svgDropFall { 0% { transform: translateY(-2px); opacity: 0.2; } 35% { opacity: 1; } 100% { transform: translateY(4.5px); opacity: 0.25; } }
+  @keyframes svgSteamRise { 0% { transform: translateY(2px) scale(0.9); opacity: 0.35; } 50% { opacity: 0.95; } 100% { transform: translateY(-4px) scale(1.08); opacity: 0.2; } }
+  @keyframes svgBubbleFloat { 0%, 100% { transform: translate(0, 0) scale(1); } 50% { transform: translate(1.5px, -3.5px) scale(1.12); } }
+  @keyframes svgSway { 0%, 100% { transform: rotate(-3deg); } 50% { transform: rotate(3.5deg); } }
+  @keyframes svgTwinkle { 0%, 100% { transform: scale(0.85); opacity: 0.55; } 50% { transform: scale(1.15); opacity: 1; } }
+
   button, input, textarea { font-family: inherit; }
   :focus-visible { outline: 3px solid var(--primary); outline-offset: 2px; }
   h2:focus { outline: none; }
 
   /* =========================================================
-     主繪本卡片（含微紙紋與四角植物手繪飾紋）
+     主繪本卡片（微水彩紙紋＋搖曳四角花葉＋成長藤蔓進度條）
      ========================================================= */
   .card {
     background-color: var(--glass-bg);
-    background-image: radial-gradient(rgba(110, 85, 67, 0.045) 1px, transparent 1px);
-    background-size: 20px 20px;
-    backdrop-filter: blur(20px);
-    -webkit-backdrop-filter: blur(20px);
+    background-image:
+      radial-gradient(rgba(110, 85, 67, 0.05) 1px, transparent 1px),
+      radial-gradient(circle at 12% 10%, rgba(238, 244, 234, 0.55), transparent 42%),
+      radial-gradient(circle at 88% 92%, rgba(253, 242, 236, 0.55), transparent 44%);
+    background-size: 20px 20px, 100% 100%, 100% 100%;
+    backdrop-filter: blur(22px);
+    -webkit-backdrop-filter: blur(22px);
     border: 1.5px solid var(--glass-border);
     border-radius: var(--radius-card);
     padding: 2.2rem 2rem;
-    box-shadow: var(--glass-shadow);
+    box-shadow: var(--glass-shadow), inset 0 1px 0 rgba(255, 255, 255, 0.95);
     width: 100%;
-    max-width: 580px;
+    max-width: 584px;
     position: relative;
     z-index: 1;
     margin-top: 14px;
     overflow: hidden;
-    animation: floatIn 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+    animation: floatIn 0.75s cubic-bezier(0.22, 1, 0.36, 1);
   }
   @keyframes floatIn {
-    from { opacity: 0; transform: translateY(24px); }
-    to { opacity: 1; transform: translateY(0); }
+    from { opacity: 0; transform: translateY(28px) scale(0.98); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
   }
 
   .card-flourish {
-    position: absolute;
-    pointer-events: none;
-    opacity: 0.34;
-    z-index: 0;
+    position: absolute; pointer-events: none; opacity: 0.42; z-index: 0;
+    animation: flourishBreath 6s ease-in-out infinite alternate;
   }
-  .card-flourish.tl { top: 8px; left: 10px; width: 62px; height: 62px; }
-  .card-flourish.br { bottom: 8px; right: 10px; width: 62px; height: 62px; transform: rotate(180deg); }
+  .card-flourish.tl { top: 6px; left: 8px; width: 76px; height: 76px; transform-origin: top left; }
+  .card-flourish.br { bottom: 6px; right: 8px; width: 76px; height: 76px; transform: rotate(180deg); transform-origin: center; animation-name: flourishBreathBR; }
+  @keyframes flourishBreath { from { transform: rotate(-2deg) scale(0.98); } to { transform: rotate(2.5deg) scale(1.03); } }
+  @keyframes flourishBreathBR { from { transform: rotate(178deg) scale(0.98); } to { transform: rotate(182.5deg) scale(1.03); } }
   .card > *:not(.card-flourish) { position: relative; z-index: 1; }
 
-  /* 4 階段繪本進度列 */
+  /* 植物藤蔓成長進度列 */
   .progress-wrapper { margin-bottom: 22px; }
-  .progress-track {
-    display: flex; align-items: center; justify-content: center;
-    gap: 8px;
+  .vine-progress {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    max-width: 240px;
+    margin: 0 auto;
+  }
+  .vine-line-bg {
+    position: absolute; left: 12px; right: 12px; top: 50%;
+    height: 3px; background: rgba(108, 141, 181, 0.18);
+    border-radius: 99px; transform: translateY(-50%); z-index: 0;
+  }
+  .vine-line-fill {
+    position: absolute; left: 12px; top: 50%;
+    height: 3px; width: 0%;
+    background: linear-gradient(90deg, var(--sage), var(--primary));
+    border-radius: 99px; transform: translateY(-50%); z-index: 1;
+    transition: width 0.55s cubic-bezier(0.22, 1, 0.36, 1);
   }
   .dot {
-    width: 11px; height: 11px;
-    background: rgba(108, 141, 181, 0.22);
-    border-radius: var(--radius-pill);
-    transition: width 0.35s ease, background-color 0.35s ease;
+    position: relative; z-index: 2;
+    width: 22px; height: 22px;
+    border-radius: 50%;
+    background: #fffdf9;
+    border: 2px solid rgba(108, 141, 181, 0.3);
+    display: flex; align-items: center; justify-content: center;
+    transition: all 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
   }
-  .dot.done { background: rgba(124, 148, 105, 0.72); }
-  .dot.active { width: 32px; background: linear-gradient(90deg, var(--primary), var(--sage)); }
+  .dot::after {
+    content: ""; width: 7px; height: 7px; border-radius: 50%;
+    background: rgba(108, 141, 181, 0.32);
+    transition: all 0.35s ease;
+  }
+  .dot.done {
+    background: var(--sage-soft); border-color: var(--sage);
+    transform: scale(1.04);
+  }
+  .dot.done::after { background: var(--sage); width: 9px; height: 9px; }
+  .dot.active {
+    background: var(--primary); border-color: var(--primary);
+    transform: scale(1.22);
+    box-shadow: 0 0 0 5px rgba(108, 141, 181, 0.2);
+  }
+  .dot.active::after { background: #ffffff; width: 8px; height: 8px; }
   .progress-label {
-    text-align: center;
-    font-size: 0.82rem;
-    color: var(--text-light);
-    margin-top: 8px;
-    letter-spacing: 0.5px;
+    text-align: center; font-size: 0.82rem; color: var(--text-light);
+    margin-top: 9px; letter-spacing: 0.5px;
   }
 
-  /* 品牌徽章與時段問候徽章 */
+  /* 星光樹洞拱門徽章（可點擊互動彈跳＋落葉彩蛋） */
   .time-greeting-pill {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    background: rgba(255, 255, 255, 0.86);
-    border: 1px solid rgba(124, 148, 105, 0.26);
-    color: var(--wood);
-    padding: 5px 14px;
+    display: inline-flex; align-items: center; gap: 6px;
+    background: rgba(255, 255, 255, 0.88);
+    border: 1px solid rgba(124, 148, 105, 0.28);
+    color: var(--wood); padding: 5px 14px;
     border-radius: var(--radius-pill);
-    font-size: 0.82rem;
-    font-weight: 700;
-    margin: 0 auto 12px;
-    box-shadow: 0 3px 10px rgba(110, 85, 67, 0.06);
+    font-size: 0.82rem; font-weight: 700;
+    margin: 0 auto 14px;
+    box-shadow: 0 4px 12px rgba(110, 85, 67, 0.07);
   }
   .center-wrap { display: flex; justify-content: center; }
 
   .brand-emblem-wrap {
-    display: flex; justify-content: center; margin-bottom: 12px;
+    display: flex; justify-content: center; margin-bottom: 14px;
+  }
+  .emblem-stage {
+    position: relative;
+    width: 126px; height: 126px;
+    display: flex; align-items: center; justify-content: center;
+    cursor: pointer; border: none; background: transparent; padding: 0;
+  }
+  .emblem-wreath {
+    position: absolute; inset: 0; width: 126px; height: 126px;
+    animation: svgSpin 36s linear infinite;
+    pointer-events: none;
+  }
+  .emblem-orbit-star {
+    position: absolute; inset: 0; width: 126px; height: 126px;
+    animation: svgSpin 18s linear infinite reverse;
+    pointer-events: none;
   }
   .brand-emblem-frame {
-    position: relative;
-    padding: 5px;
-    border-radius: 28px;
-    background: linear-gradient(135deg, rgba(168, 194, 142, 0.45), rgba(235, 180, 156, 0.45));
-    box-shadow: 0 10px 26px rgba(110, 85, 67, 0.16);
+    position: relative; z-index: 2;
+    padding: 4px; border-radius: 26px;
+    background: linear-gradient(135deg, rgba(168, 194, 142, 0.6), rgba(235, 180, 156, 0.6));
+    box-shadow: 0 10px 26px rgba(110, 85, 67, 0.18);
+    transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+  .emblem-stage:hover .brand-emblem-frame { transform: scale(1.06) rotate(-2deg); }
+  .emblem-stage.boop .brand-emblem-frame { animation: emblemBoop 0.55s cubic-bezier(0.34, 1.56, 0.64, 1); }
+  @keyframes emblemBoop {
+    0% { transform: scale(1); }
+    35% { transform: scale(1.16) rotate(-5deg); }
+    70% { transform: scale(0.95) rotate(3deg); }
+    100% { transform: scale(1) rotate(0); }
   }
   .brand-emblem {
-    width: 86px; height: 86px;
-    border-radius: 23px;
-    object-fit: cover;
-    display: block;
-    background: #f5f7ec;
-    border: 2px solid #ffffff;
+    width: 84px; height: 84px; border-radius: 22px;
+    object-fit: cover; display: block;
+    background: #f5f7ec; border: 2px solid #ffffff;
   }
 
   .botanical-divider {
     display: flex; align-items: center; justify-content: center;
-    gap: 10px; margin: 4px 0 18px;
-    color: var(--sage); opacity: 0.82;
+    gap: 10px; margin: 4px 0 16px;
+    color: var(--sage); opacity: 0.86;
   }
   .botanical-divider::before,
   .botanical-divider::after {
-    content: ""; height: 1px; width: 54px;
-    background: linear-gradient(90deg, transparent, rgba(124, 148, 105, 0.48), transparent);
+    content: ""; height: 1.5px; width: 58px;
+    background: linear-gradient(90deg, transparent, rgba(124, 148, 105, 0.52), transparent);
   }
 
   h2 {
     color: #2f3845; text-align: center;
-    margin: 0 0 8px; font-size: 1.64rem;
+    margin: 0 0 8px; font-size: 1.66rem;
     font-weight: 900; letter-spacing: 0.5px; line-height: 1.35;
   }
   .subtitle {
@@ -266,55 +339,43 @@
   }
 
   /* =========================================================
-     表單與按鈕系統
+     表單與按鈕系統（含微光掃過質感）
      ========================================================= */
   .notice-banner {
-    background: linear-gradient(135deg, rgba(238, 244, 234, 0.9), rgba(234, 241, 248, 0.9));
-    padding: 15px 17px; border-radius: 18px;
+    background: linear-gradient(135deg, rgba(238, 244, 234, 0.92), rgba(234, 241, 248, 0.92));
+    padding: 14px 16px; border-radius: 18px;
     margin-bottom: 18px; color: #465a6e;
-    font-size: 0.9rem; line-height: 1.65;
-    border: 1px solid rgba(255, 255, 255, 0.95);
-    display: flex; gap: 12px; align-items: flex-start;
+    font-size: 0.9rem; line-height: 1.62;
+    border: 1px solid rgba(255, 255, 255, 0.96);
+    display: flex; gap: 12px; align-items: center;
   }
   .notice-icon {
     flex-shrink: 0; width: 38px; height: 38px;
-    border-radius: 13px; background: rgba(255, 255, 255, 0.92);
+    border-radius: 13px; background: rgba(255, 255, 255, 0.95);
     display: flex; align-items: center; justify-content: center;
-    margin-top: 2px; box-shadow: 0 3px 8px rgba(68, 82, 102, 0.06);
+    box-shadow: 0 3px 8px rgba(68, 82, 102, 0.07);
   }
 
   .field-group { margin-bottom: 15px; }
-  .field-label {
-    display: block; font-size: 0.9rem; font-weight: 700;
-    color: var(--text-main); margin: 0 0 6px 6px;
-  }
+  .field-label { display: block; font-size: 0.9rem; font-weight: 700; color: var(--text-main); margin: 0 0 6px 6px; }
   input[type="text"], textarea {
     width: 100%; padding: 14px 16px;
     border: 2px solid rgba(108, 141, 181, 0.17);
     border-radius: 18px; font-size: 1.02rem;
-    background: rgba(255, 255, 255, 0.84);
+    background: rgba(255, 255, 255, 0.86);
     box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.02);
     transition: border-color 0.25s, box-shadow 0.25s, background-color 0.25s, transform 0.2s;
     outline: none; color: var(--text-main);
   }
   input[type="text"]:focus, textarea:focus {
-    background: #ffffff;
-    border-color: var(--primary);
-    box-shadow: 0 0 0 4px rgba(108, 141, 181, 0.16);
-    transform: translateY(-1px);
+    background: #ffffff; border-color: var(--primary);
+    box-shadow: 0 0 0 4px rgba(108, 141, 181, 0.16); transform: translateY(-1px);
   }
-  .small-step-textarea {
-    min-height: 92px; resize: vertical;
-    border-color: rgba(108, 141, 181, 0.32);
-    line-height: 1.6;
-  }
-  .privacy-pill {
-    display: flex; align-items: center; justify-content: center;
-    gap: 6px; margin-top: 14px; font-size: 0.8rem; color: var(--text-light);
-  }
+  .small-step-textarea { min-height: 92px; resize: vertical; border-color: rgba(108, 141, 181, 0.32); line-height: 1.6; }
+  .privacy-pill { display: flex; align-items: center; justify-content: center; gap: 6px; margin-top: 14px; font-size: 0.8rem; color: var(--text-light); }
 
   .btn-action {
-    width: 100%;
+    width: 100%; position: relative; overflow: hidden;
     background: linear-gradient(135deg, var(--primary) 0%, #86a7cf 100%);
     color: #ffffff; border: none; padding: 15px 18px;
     border-radius: 18px; font-size: 1.06rem; font-weight: 700;
@@ -323,14 +384,18 @@
     box-shadow: 0 10px 22px -6px rgba(108, 141, 181, 0.48);
     display: inline-flex; align-items: center; justify-content: center; gap: 8px;
   }
-  .btn-action:hover:not(:disabled) {
-    transform: translateY(-3px);
-    box-shadow: 0 14px 26px -6px rgba(108, 141, 181, 0.58);
+  .btn-action::after {
+    content: ""; position: absolute; top: 0; left: -120%; width: 65%; height: 100%;
+    background: linear-gradient(110deg, transparent 20%, rgba(255, 255, 255, 0.28) 50%, transparent 80%);
+    transition: left 0.65s ease; pointer-events: none;
   }
-  .btn-action:active:not(:disabled) { transform: translateY(-1px) scale(0.99); }
+  .btn-action:hover:not(:disabled)::after { left: 135%; }
+  .btn-action:hover:not(:disabled) { transform: translateY(-3px); box-shadow: 0 14px 28px -6px rgba(108, 141, 181, 0.58); }
+  .btn-action:active:not(:disabled) { transform: translateY(-1px) scale(0.985); }
   .btn-action:disabled { opacity: 0.58; transform: none; cursor: not-allowed; box-shadow: none; }
 
   .btn-secondary { background: rgba(226, 232, 240, 0.9); color: var(--text-main); box-shadow: none; }
+  .btn-secondary::after { display: none; }
   .btn-secondary:hover:not(:disabled) { background: #d6e0ec; box-shadow: none; }
   .btn-warm { background: linear-gradient(135deg, var(--accent) 0%, #e5a385 100%); box-shadow: 0 10px 22px -6px rgba(217, 140, 110, 0.45); }
   .btn-sage { background: linear-gradient(135deg, var(--sage) 0%, #92ab7e 100%); box-shadow: 0 10px 22px -6px rgba(124, 148, 105, 0.45); }
@@ -341,205 +406,174 @@
   .btn-row .btn-primary-flex { flex: 1.28; }
 
   /* =========================================================
-     步驟一：9 款手繪情緒角色 ＋ 27 細膩子情緒抽屜
+     步驟一：9 款活體手繪情緒角色 ＋ 27 細膩子情緒抽屜
      ========================================================= */
-  .emotion-grid {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 11px;
-    margin-top: 10px;
-  }
+  .emotion-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 11px; margin-top: 10px; }
   .btn-mood {
-    appearance: none; min-width: 0; width: 100%;
-    background: rgba(255, 255, 255, 0.82);
-    border: 2px solid rgba(255, 255, 255, 0.96);
+    appearance: none; min-width: 0; width: 100%; position: relative; overflow: hidden;
+    background: rgba(255, 255, 255, 0.84);
+    border: 2px solid rgba(255, 255, 255, 0.98);
     border-radius: 22px; padding: 12px 6px 11px;
     cursor: pointer;
-    transition: transform 0.28s cubic-bezier(0.34, 1.56, 0.64, 1), background-color 0.25s, border-color 0.25s, box-shadow 0.25s;
+    transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1), background-color 0.25s, border-color 0.25s, box-shadow 0.25s;
     text-align: center;
     display: flex; flex-direction: column; align-items: center; justify-content: center;
-    min-height: 126px; color: var(--text-main);
-    box-shadow: 0 5px 14px rgba(68, 82, 102, 0.06);
+    min-height: 132px; color: var(--text-main);
+    box-shadow: 0 6px 16px rgba(68, 82, 102, 0.06);
   }
+  .btn-mood::before {
+    content: ""; position: absolute; inset: 0;
+    background: linear-gradient(135deg, rgba(255, 255, 255, 0.6) 0%, transparent 60%);
+    opacity: 0; transition: opacity 0.3s; pointer-events: none;
+  }
+  .btn-mood:hover::before { opacity: 1; }
   .btn-mood:hover {
-    transform: translateY(-5px) scale(1.03);
-    background: #ffffff;
-    border-color: var(--primary);
-    box-shadow: 0 12px 22px rgba(108, 141, 181, 0.17);
+    transform: translateY(-6px) scale(1.035);
+    background: #ffffff; border-color: var(--primary);
+    box-shadow: 0 14px 26px rgba(108, 141, 181, 0.2);
   }
   .btn-mood.selected {
-    border-color: var(--primary);
-    background: var(--primary-soft);
+    border-color: var(--primary); background: var(--primary-soft);
     color: var(--primary-hover);
-    transform: translateY(-2px) scale(1.03);
-    box-shadow: 0 10px 22px rgba(108, 141, 181, 0.24);
+    transform: translateY(-3px) scale(1.03);
+    box-shadow: 0 10px 24px rgba(108, 141, 181, 0.26);
   }
-  .mood-label { font-weight: 700; font-size: 0.87rem; line-height: 1.3; }
+  .mood-label { font-weight: 700; font-size: 0.86rem; line-height: 1.3; }
   .mood-weather-tag { font-size: 0.74rem; color: var(--text-light); margin-top: 2px; }
 
-  /* 細膩子情緒抽屜 */
   .submood-drawer {
-    display: none;
-    margin-top: 16px;
-    padding: 16px 16px 14px;
-    border-radius: 22px;
-    background: rgba(255, 255, 255, 0.9);
-    border: 1.5px solid rgba(108, 141, 181, 0.26);
-    box-shadow: 0 8px 22px rgba(68, 82, 102, 0.08);
-    animation: slideUp 0.35s ease;
-    text-align: center;
+    display: none; margin-top: 16px; padding: 16px 16px 14px;
+    border-radius: 22px; background: rgba(255, 255, 255, 0.92);
+    border: 1.5px solid rgba(108, 141, 181, 0.28);
+    box-shadow: 0 10px 24px rgba(68, 82, 102, 0.09);
+    animation: popIn 0.38s cubic-bezier(0.22, 1, 0.36, 1); text-align: center;
   }
   .submood-drawer.open { display: block; }
-  .submood-prompt {
-    font-size: 0.9rem; font-weight: 700; color: var(--wood);
-    margin: 0 0 10px;
-  }
-  .submood-chips {
-    display: flex; flex-wrap: wrap; justify-content: center; gap: 8px;
-    margin-bottom: 12px;
-  }
+  .submood-prompt { font-size: 0.9rem; font-weight: 700; color: var(--wood); margin: 0 0 10px; }
+  .submood-chips { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-bottom: 12px; }
   .submood-chip {
     border: 1.5px solid rgba(108, 141, 181, 0.3);
     background: #ffffff; color: var(--text-main);
-    border-radius: var(--radius-pill);
-    padding: 7px 14px; font-size: 0.86rem; font-weight: 700;
-    cursor: pointer; transition: all 0.2s;
+    border-radius: var(--radius-pill); padding: 7px 14px;
+    font-size: 0.86rem; font-weight: 700; cursor: pointer; transition: all 0.22s cubic-bezier(0.34, 1.56, 0.64, 1);
   }
-  .submood-chip:hover { background: var(--primary-soft); border-color: var(--primary); transform: translateY(-1px); }
+  .submood-chip:hover { background: var(--primary-soft); border-color: var(--primary); transform: translateY(-2px); }
   .submood-chip.selected {
     background: var(--primary); color: #ffffff; border-color: var(--primary);
-    box-shadow: 0 5px 14px rgba(108, 141, 181, 0.32);
+    transform: scale(1.05); box-shadow: 0 5px 14px rgba(108, 141, 181, 0.32);
   }
 
   /* =========================================================
-     步驟二：強度、10格發光電池＆耗電原因、專屬靈感、3模式釋放儀式
+     步驟二：溫度動態滑桿、10格光澤電池、靈感、3大釋放儀式
      ========================================================= */
   .section-box {
-    background: var(--glass-surface);
-    padding: 18px 20px;
-    border-radius: var(--radius-box);
-    margin-bottom: 16px;
-    border: 1.5px solid rgba(255, 255, 255, 0.94);
-    box-shadow: 0 4px 14px rgba(68, 82, 102, 0.045);
+    background: var(--glass-surface); padding: 18px 20px;
+    border-radius: var(--radius-box); margin-bottom: 16px;
+    border: 1.5px solid rgba(255, 255, 255, 0.95);
+    box-shadow: 0 5px 16px rgba(68, 82, 102, 0.05);
   }
   .slider-box { text-align: center; }
-  .slider-readout { font-size: 1.1rem; font-weight: 700; color: var(--primary); transition: color 0.3s; margin-bottom: 4px; }
+  .slider-header-live {
+    display: inline-flex; align-items: center; justify-content: center;
+    gap: 8px; margin-bottom: 4px;
+  }
+  .slider-readout { font-size: 1.1rem; font-weight: 700; color: var(--primary); transition: color 0.3s; }
   .slider-scale { display: flex; justify-content: space-between; font-size: 0.83rem; color: var(--text-muted); margin-top: 2px; }
 
   input[type="range"] {
     -webkit-appearance: none; appearance: none;
-    width: 100%; height: 10px; border-radius: 10px;
-    background: #dce4ee; outline: none; margin: 14px 0 8px; cursor: pointer;
+    width: 100%; height: 11px; border-radius: 10px;
+    background: linear-gradient(90deg, #dce8f5 0%, #f5d8b8 100%);
+    outline: none; margin: 14px 0 8px; cursor: pointer;
   }
   input[type="range"]::-webkit-slider-thumb {
     -webkit-appearance: none; appearance: none;
-    width: 26px; height: 26px; border-radius: 50%;
+    width: 28px; height: 28px; border-radius: 50%;
     background: #ffffff; border: 4px solid var(--primary);
-    cursor: pointer; box-shadow: 0 3px 10px rgba(0, 0, 0, 0.16);
-    transition: transform 0.2s;
+    cursor: pointer; box-shadow: 0 4px 12px rgba(68, 82, 102, 0.22);
+    transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
   }
-  input[type="range"]::-webkit-slider-thumb:hover { transform: scale(1.16); }
+  input[type="range"]::-webkit-slider-thumb:hover { transform: scale(1.18); }
   input[type="range"]::-moz-range-thumb {
-    width: 22px; height: 22px; border-radius: 50%;
+    width: 24px; height: 24px; border-radius: 50%;
     background: #ffffff; border: 4px solid var(--primary);
-    cursor: pointer; box-shadow: 0 3px 10px rgba(0, 0, 0, 0.16);
+    cursor: pointer; box-shadow: 0 4px 12px rgba(68, 82, 102, 0.22);
   }
 
-  /* 10格發光電池 */
-  .battery-box {
-    background: rgba(255, 251, 240, 0.93);
-    border: 2px dashed #e6c670;
-    text-align: center;
-  }
+  /* 10格流光發光電池 */
+  .battery-box { background: rgba(255, 251, 240, 0.94); border: 2px dashed #e6c670; text-align: center; }
   .battery-title {
     font-weight: 700; margin: 0 0 10px; color: var(--amber-text); font-size: 1rem;
     display: inline-flex; align-items: center; justify-content: center; gap: 6px; flex-wrap: wrap;
   }
   .battery-shell-wrap { display: flex; justify-content: center; margin: 8px 0; }
   .battery-shell {
-    width: 178px; height: 42px;
-    border: 3px solid #5b483a; border-radius: 12px;
+    width: 190px; height: 44px;
+    border: 3px solid #5b483a; border-radius: 13px;
     padding: 4px; position: relative; background: #ffffff;
     display: grid; grid-template-columns: repeat(10, 1fr); gap: 3px;
+    overflow: visible;
   }
+  .battery-shell::after {
+    content: ""; position: absolute; inset: 4px; border-radius: 8px;
+    background: linear-gradient(105deg, transparent 30%, rgba(255, 255, 255, 0.45) 50%, transparent 70%);
+    background-size: 220% 100%;
+    animation: batterySheen 3.2s ease-in-out infinite;
+    pointer-events: none;
+  }
+  @keyframes batterySheen { 0% { background-position: 200% 0; } 100% { background-position: -120% 0; } }
   .battery-tip {
-    position: absolute; right: -8px; top: 10px;
-    width: 5px; height: 16px; background: #5b483a;
-    border-radius: 0 3px 3px 0;
+    position: absolute; right: -8px; top: 11px;
+    width: 5px; height: 16px; background: #5b483a; border-radius: 0 3px 3px 0;
   }
   .battery-cell {
-    height: 100%; border-radius: 3px;
-    background: #edf2f7;
-    transition: background-color 0.28s ease, transform 0.25s ease, opacity 0.28s ease;
+    height: 100%; border-radius: 3px; background: #edf2f7; cursor: pointer;
+    transition: background-color 0.28s ease, transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
   }
-  .battery-cell.lit { transform: scaleY(1); }
+  .battery-cell:hover { transform: scaleY(1.14); }
+  .battery-cell.lit { transform: scaleY(1); box-shadow: inset 0 2px 3px rgba(255, 255, 255, 0.45); }
   .battery-shell.low-pulse .battery-cell.lit { animation: lowBattPulse 1.1s ease-in-out infinite; }
-  @keyframes lowBattPulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.45; } }
+  @keyframes lowBattPulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.4; } }
   .battery-status { font-weight: 700; font-size: 0.97rem; margin-top: 6px; }
 
-  .drain-tags-wrap {
-    margin-top: 10px; padding-top: 10px;
-    border-top: 1px dashed rgba(214, 164, 62, 0.36);
-  }
+  .drain-tags-wrap { margin-top: 10px; padding-top: 10px; border-top: 1px dashed rgba(214, 164, 62, 0.38); }
   .drain-tags-label { font-size: 0.8rem; color: var(--text-muted); margin: 0 0 7px; }
   .drain-tags { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; }
   .drain-chip {
-    border: 1.5px solid rgba(154, 91, 8, 0.25);
-    background: rgba(255, 255, 255, 0.9);
+    border: 1.5px solid rgba(154, 91, 8, 0.25); background: rgba(255, 255, 255, 0.92);
     color: var(--wood); border-radius: var(--radius-pill);
-    padding: 4px 11px; font-size: 0.8rem; font-weight: 600;
-    cursor: pointer; transition: all 0.2s;
+    padding: 4px 11px; font-size: 0.8rem; font-weight: 600; cursor: pointer; transition: all 0.2s;
   }
-  .drain-chip:hover { border-color: var(--gold); background: var(--gold-soft); }
-  .drain-chip.selected { background: var(--accent); color: #ffffff; border-color: var(--accent); }
+  .drain-chip:hover { border-color: var(--gold); background: var(--gold-soft); transform: translateY(-1px); }
+  .drain-chip.selected { background: var(--accent); color: #ffffff; border-color: var(--accent); transform: scale(1.04); }
 
-  /* 情緒專屬小小練習 */
-  .section-heading-row {
-    display: flex; align-items: center; justify-content: space-between;
-    gap: 8px; margin-bottom: 6px; flex-wrap: wrap;
-  }
-  .section-heading {
-    font-weight: 700; color: var(--primary-hover);
-    margin: 0; font-size: 1rem;
-    display: inline-flex; align-items: center; gap: 6px;
-  }
+  .section-heading-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 6px; flex-wrap: wrap; }
+  .section-heading { font-weight: 700; color: var(--primary-hover); margin: 0; font-size: 1rem; display: inline-flex; align-items: center; gap: 6px; }
   .section-hint { color: var(--text-muted); margin: 0 0 10px; font-size: 0.87rem; line-height: 1.5; }
   .quick-chips { display: flex; flex-wrap: wrap; gap: 7px; margin-bottom: 10px; }
   .chip-btn {
-    border: 1.5px solid rgba(108, 141, 181, 0.28);
-    background: rgba(255, 255, 255, 0.92); color: var(--text-main);
-    border-radius: var(--radius-pill); padding: 6px 12px;
-    font-size: 0.83rem; font-weight: 500; cursor: pointer;
+    border: 1.5px solid rgba(108, 141, 181, 0.28); background: rgba(255, 255, 255, 0.94);
+    color: var(--text-main); border-radius: var(--radius-pill);
+    padding: 6px 12px; font-size: 0.83rem; font-weight: 500; cursor: pointer;
     display: inline-flex; align-items: center; gap: 5px;
-    transition: background-color 0.2s, border-color 0.2s, transform 0.15s;
+    transition: background-color 0.2s, border-color 0.2s, transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
   }
-  .chip-btn:hover { background: var(--primary-soft); border-color: var(--primary); transform: translateY(-1px); }
+  .chip-btn:hover { background: var(--primary-soft); border-color: var(--primary); transform: translateY(-2px); }
 
-  /* 3 模式煩惱釋放儀式盒 */
+  /* 3 模式釋放儀式盒 */
   .ritual-box {
-    background: rgba(253, 241, 241, 0.88);
-    padding: 18px 18px 16px;
-    border-radius: var(--radius-box);
-    border: 2px dashed #e69595;
-    margin-top: 16px;
-    transition: background-color 0.35s, border-color 0.35s;
+    background: rgba(253, 241, 241, 0.89); padding: 18px 18px 16px;
+    border-radius: var(--radius-box); border: 2px dashed #e69595;
+    margin-top: 16px; transition: background-color 0.4s, border-color 0.4s;
   }
-  .ritual-box.mode-campfire { background: rgba(255, 246, 236, 0.92); border-color: #ebb07e; }
-  .ritual-box.mode-plane { background: rgba(238, 245, 252, 0.92); border-color: #93b4d8; }
-
-  .ritual-tabs {
-    display: grid; grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 6px; margin-bottom: 12px;
-  }
+  .ritual-box.mode-campfire { background: rgba(255, 246, 236, 0.93); border-color: #ebb07e; }
+  .ritual-box.mode-plane { background: rgba(238, 245, 252, 0.93); border-color: #93b4d8; }
+  .ritual-tabs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin-bottom: 12px; }
   .ritual-tab {
-    border: 1.5px solid rgba(91, 72, 58, 0.16);
-    background: rgba(255, 255, 255, 0.84);
-    color: var(--text-main);
-    border-radius: 14px; padding: 8px 6px;
-    font-size: 0.82rem; font-weight: 700;
-    cursor: pointer;
-    display: flex; align-items: center; justify-content: center; gap: 5px;
-    transition: all 0.22s;
+    border: 1.5px solid rgba(91, 72, 58, 0.16); background: rgba(255, 255, 255, 0.86);
+    color: var(--text-main); border-radius: 14px; padding: 8px 6px;
+    font-size: 0.82rem; font-weight: 700; cursor: pointer;
+    display: flex; align-items: center; justify-content: center; gap: 5px; transition: all 0.24s;
   }
   .ritual-tab:hover { background: #ffffff; transform: translateY(-1px); }
   .ritual-tab.active[data-mode="shredder"] { background: var(--danger); color: #ffffff; border-color: var(--danger); }
@@ -549,347 +583,305 @@
   .ritual-subnote { font-size: 0.8rem; color: #7a5c58; margin: 0 0 10px; line-height: 1.48; }
   .shredder-textarea {
     width: 100%; border: 1.5px solid rgba(91, 72, 58, 0.2);
-    background: rgba(255, 255, 255, 0.84);
-    border-radius: 14px; padding: 12px;
+    background: rgba(255, 255, 255, 0.86); border-radius: 14px; padding: 12px;
     font-size: 0.97rem; color: var(--text-main); resize: none;
   }
-  .shredder-footer {
-    display: flex; justify-content: space-between; align-items: center;
-    gap: 10px; margin-top: 8px;
-  }
-  .shred-count-badge {
-    font-size: 0.8rem; color: var(--sage-dark); font-weight: 700;
-    display: inline-flex; align-items: center; gap: 4px;
-  }
+  .shredder-footer { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-top: 8px; }
+  .shred-count-badge { font-size: 0.8rem; color: var(--sage-dark); font-weight: 700; display: inline-flex; align-items: center; gap: 4px; }
   .btn-ritual-go {
-    background: var(--danger); color: #ffffff;
-    padding: 10px 18px; border-radius: var(--radius-pill);
-    border: none; cursor: pointer; font-weight: 700; font-size: 0.9rem;
+    background: var(--danger); color: #ffffff; padding: 10px 18px;
+    border-radius: var(--radius-pill); border: none; cursor: pointer;
+    font-weight: 700; font-size: 0.9rem;
     display: inline-flex; align-items: center; gap: 6px;
-    box-shadow: 0 4px 12px rgba(201, 86, 86, 0.28);
-    transition: background-color 0.25s, transform 0.2s;
+    box-shadow: 0 5px 14px rgba(201, 86, 86, 0.3); transition: all 0.25s;
   }
-  .ritual-box.mode-campfire .btn-ritual-go { background: #d67c3c; box-shadow: 0 4px 12px rgba(214, 124, 60, 0.3); }
-  .ritual-box.mode-plane .btn-ritual-go { background: var(--primary); box-shadow: 0 4px 12px rgba(108, 141, 181, 0.3); }
-  .btn-ritual-go:hover:not(:disabled) { transform: translateY(-1px) scale(1.03); }
+  .ritual-box.mode-campfire .btn-ritual-go { background: #d67c3c; box-shadow: 0 5px 14px rgba(214, 124, 60, 0.32); }
+  .ritual-box.mode-plane .btn-ritual-go { background: var(--primary); box-shadow: 0 5px 14px rgba(108, 141, 181, 0.32); }
+  .btn-ritual-go:hover:not(:disabled) { transform: translateY(-2px) scale(1.04); }
   .btn-ritual-go:disabled { opacity: 0.6; cursor: not-allowed; }
 
   .talk-checkbox-card {
-    display: flex; align-items: center; gap: 12px;
-    padding: 14px 16px; background: rgba(255, 255, 255, 0.9);
-    border: 2px solid rgba(108, 141, 181, 0.16);
-    border-radius: 16px; cursor: pointer; margin-top: 16px;
-    transition: border-color 0.25s, background-color 0.25s, box-shadow 0.25s;
+    display: flex; align-items: center; gap: 12px; padding: 14px 16px;
+    background: rgba(255, 255, 255, 0.9); border: 2px solid rgba(108, 141, 181, 0.16);
+    border-radius: 16px; cursor: pointer; margin-top: 16px; transition: all 0.25s;
   }
-  .talk-checkbox-card.checked {
-    border-color: var(--accent); background: var(--accent-soft);
-    box-shadow: 0 4px 14px rgba(217, 140, 110, 0.18);
-  }
-  .talk-checkbox-card input[type="checkbox"] {
-    width: 20px; height: 20px; accent-color: var(--accent); flex-shrink: 0;
-  }
+  .talk-checkbox-card.checked { border-color: var(--accent); background: var(--accent-soft); box-shadow: 0 4px 14px rgba(217, 140, 110, 0.2); }
+  .talk-checkbox-card input[type="checkbox"] { width: 20px; height: 20px; accent-color: var(--accent); flex-shrink: 0; }
 
   /* =========================================================
-     步驟三：分類暖心關懷檢視與柔性壓力計
+     步驟三：分類暖心關懷檢視
      ========================================================= */
   .step3-reason-pill {
     text-align: center; font-size: 0.84rem; color: var(--wood);
-    background: rgba(255, 255, 255, 0.82);
-    border: 1px solid rgba(124, 148, 105, 0.28);
-    padding: 8px 14px; border-radius: 14px; margin-bottom: 12px;
-    line-height: 1.5;
+    background: rgba(255, 255, 255, 0.86); border: 1px solid rgba(124, 148, 105, 0.28);
+    padding: 9px 14px; border-radius: 14px; margin-bottom: 12px; line-height: 1.5;
   }
   .risk-meter-wrap {
-    background: rgba(253, 242, 236, 0.88);
-    border: 1px solid rgba(217, 140, 110, 0.28);
+    background: rgba(253, 242, 236, 0.9); border: 1px solid rgba(217, 140, 110, 0.28);
     border-radius: 16px; padding: 10px 14px; margin-bottom: 14px;
   }
   .risk-meter-text { font-size: 0.85rem; color: var(--wood); text-align: center; font-weight: 700; margin-bottom: 7px; }
-  .risk-meter-track { height: 7px; background: rgba(255, 255, 255, 0.9); border-radius: 99px; overflow: hidden; }
-  .risk-meter-fill { height: 100%; width: 0%; background: linear-gradient(90deg, #9eb88b, #e5a385, #c95656); border-radius: 99px; transition: width 0.35s ease; }
+  .risk-meter-track { height: 8px; background: rgba(255, 255, 255, 0.92); border-radius: 99px; overflow: hidden; }
+  .risk-meter-fill { height: 100%; width: 0%; background: linear-gradient(90deg, #9eb88b, #e5a385, #c95656); border-radius: 99px; transition: width 0.4s cubic-bezier(0.22, 1, 0.36, 1); }
 
-  .risk-group-title {
-    font-size: 0.84rem; font-weight: 700; color: var(--primary-hover);
-    margin: 14px 0 8px 4px; letter-spacing: 0.5px;
-    display: flex; align-items: center; gap: 6px;
-  }
+  .risk-group-title { font-size: 0.84rem; font-weight: 700; color: var(--primary-hover); margin: 14px 0 8px 4px; display: flex; align-items: center; gap: 6px; }
   .risk-item {
-    background: rgba(255, 255, 255, 0.88);
-    padding: 12px 15px; border-radius: 15px;
-    border: 1.5px solid rgba(108, 141, 181, 0.18);
-    margin-bottom: 8px; transition: background-color 0.2s, border-color 0.2s;
-    display: flex; align-items: flex-start; gap: 11px;
+    background: rgba(255, 255, 255, 0.88); padding: 12px 15px; border-radius: 15px;
+    border: 1.5px solid rgba(108, 141, 181, 0.18); margin-bottom: 8px;
+    transition: all 0.2s; display: flex; align-items: flex-start; gap: 11px;
     cursor: pointer; line-height: 1.5; font-size: 0.93rem;
   }
-  .risk-item:hover { background: #fff9f5; border-color: #eab7a4; }
+  .risk-item:hover { background: #fff9f5; border-color: #eab7a4; transform: translateX(2px); }
   .risk-item.checked { background: #fff4ef; border-color: var(--accent); }
-  .risk-item.red-flag { border-color: rgba(201, 86, 86, 0.38); background: rgba(253, 240, 240, 0.78); }
+  .risk-item.red-flag { border-color: rgba(201, 86, 86, 0.38); background: rgba(253, 240, 240, 0.8); }
   .risk-item.red-flag.checked { border-color: var(--danger); background: #fde8e8; }
   .risk-item input[type="checkbox"] { margin-top: 3px; width: 18px; height: 18px; accent-color: var(--danger); flex-shrink: 0; }
 
   /* =========================================================
-     步驟四：個人化氣象明信片、3合1急救百寶箱、樹洞、3D 維他命卡組
+     步驟四：航空郵戳明信片、蓮花呼吸曼陀羅、描繪打勾著地、微粒泡泡、燙金 3D 維他命
      ========================================================= */
   .postcard {
-    background: linear-gradient(155deg, #fffefb 0%, #f9f6ee 100%);
-    border: 1.5px solid rgba(110, 85, 67, 0.2);
-    border-radius: 24px;
-    padding: 20px 18px 18px;
-    position: relative;
-    box-shadow: 0 10px 26px rgba(91, 72, 58, 0.08);
-    overflow: hidden;
+    background: linear-gradient(155deg, #fffefb 0%, #f8f4ea 100%);
+    border: 1.5px solid rgba(110, 85, 67, 0.22);
+    border-radius: 24px; padding: 24px 18px 18px;
+    position: relative; box-shadow: 0 12px 30px rgba(91, 72, 58, 0.09); overflow: hidden;
   }
-  .postcard-top {
-    display: flex; align-items: center; gap: 12px;
-    padding-bottom: 12px;
-    border-bottom: 1.5px dashed rgba(110, 85, 67, 0.2);
+  /* 航空明信片頂部柔和斜紋飾條 */
+  .postcard::before {
+    content: ""; position: absolute; top: 0; left: 0; right: 0; height: 6px;
+    background: repeating-linear-gradient(135deg, #8fb0d4 0 14px, transparent 14px 22px, #e3a288 22px 36px, transparent 36px 44px, #a5be92 44px 58px, transparent 58px 66px);
+    opacity: 0.72;
   }
+  .postcard-top { display: flex; align-items: center; gap: 12px; padding-bottom: 12px; border-bottom: 1.5px dashed rgba(110, 85, 67, 0.2); }
   .postcard-stamp {
-    position: absolute; top: 12px; right: 12px;
-    width: 64px; height: 64px; opacity: 0.86;
-    transform: rotate(10deg); pointer-events: none;
+    position: absolute; top: 14px; right: 12px;
+    width: 68px; height: 68px; opacity: 0.9; pointer-events: none;
+    animation: stampDrop 0.65s cubic-bezier(0.22, 1.4, 0.36, 1) forwards;
   }
-  .postcard-meta-pills {
-    display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px;
+  @keyframes stampDrop {
+    0% { transform: scale(2.1) rotate(-18deg); opacity: 0; }
+    65% { transform: scale(0.92) rotate(13deg); opacity: 0.95; }
+    100% { transform: scale(1) rotate(10deg); opacity: 0.9; }
   }
-  .meta-pill {
-    font-size: 0.79rem; font-weight: 700;
-    padding: 4px 11px; border-radius: var(--radius-pill);
-    background: var(--primary-soft); color: var(--primary-hover);
-  }
+  .postcard-meta-pills { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
+  .meta-pill { font-size: 0.79rem; font-weight: 700; padding: 4px 11px; border-radius: var(--radius-pill); background: var(--primary-soft); color: var(--primary-hover); }
   .meta-pill.sage { background: var(--sage-soft); color: var(--sage-dark); }
   .meta-pill.warm { background: var(--accent-soft); color: var(--accent-hover); }
-
-  .postcard-quote {
-    font-family: var(--font-hand);
-    font-size: 1.12rem; color: var(--wood);
-    margin: 12px 0 0; line-height: 1.65;
-  }
+  .postcard-quote { font-family: var(--font-hand); font-size: 1.13rem; color: var(--wood); margin: 12px 0 0; line-height: 1.65; }
   .mission-card {
-    background: var(--sage-soft);
-    border: 2px dashed #9eb88b;
-    border-radius: 18px; padding: 14px 16px;
-    margin-top: 14px; display: flex; align-items: flex-start; gap: 12px;
+    background: var(--sage-soft); border: 2px dashed #9eb88b;
+    border-radius: 18px; padding: 14px 16px; margin-top: 14px;
+    display: flex; align-items: flex-start; gap: 12px;
   }
   .mission-card h4 { margin: 0 0 4px; color: var(--sage-dark); font-size: 0.98rem; }
   .mission-card p { margin: 0; color: #3f5233; font-size: 0.92rem; line-height: 1.6; }
 
-  .high-risk-card {
-    background: var(--danger-soft); border: 2px solid #e99a9a;
-    border-radius: 22px; padding: 20px 18px; text-align: center;
-  }
-  .high-risk-card h3 {
-    color: var(--danger-hover); margin: 0 0 10px; font-size: 1.22rem;
-    display: inline-flex; align-items: center; justify-content: center; gap: 8px;
-  }
+  .high-risk-card { background: var(--danger-soft); border: 2px solid #e99a9a; border-radius: 22px; padding: 20px 18px; text-align: center; }
+  .high-risk-card h3 { color: var(--danger-hover); margin: 0 0 10px; font-size: 1.22rem; display: inline-flex; align-items: center; justify-content: center; gap: 8px; }
   .high-risk-card p { color: var(--text-main); line-height: 1.7; margin: 0 0 12px; font-size: 0.94rem; }
   .hotline-cta-group { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 12px; }
   .hotline-cta {
-    display: inline-flex; align-items: center; gap: 6px;
-    background: var(--danger); color: #ffffff; text-decoration: none;
-    padding: 9px 16px; border-radius: var(--radius-pill);
-    font-weight: 700; font-size: 0.92rem;
-    box-shadow: 0 6px 16px rgba(201, 86, 86, 0.28);
-    transition: transform 0.2s, background-color 0.2s;
+    display: inline-flex; align-items: center; gap: 6px; background: var(--danger); color: #ffffff;
+    text-decoration: none; padding: 9px 16px; border-radius: var(--radius-pill); font-weight: 700; font-size: 0.92rem;
+    box-shadow: 0 6px 16px rgba(201, 86, 86, 0.28); transition: transform 0.2s, background-color 0.2s;
   }
   .hotline-cta:hover { background: var(--danger-hover); transform: translateY(-2px); }
   .hotline-cta.secondary { background: #ffffff; color: var(--danger-hover); border: 1.5px solid #e99a9a; box-shadow: none; }
 
   /* 3合1 情緒急救百寶箱 */
   .toolkit-card {
-    background: linear-gradient(145deg, rgba(234, 242, 249, 0.92), rgba(238, 244, 234, 0.92));
+    background: linear-gradient(145deg, rgba(234, 242, 249, 0.94), rgba(238, 244, 234, 0.94));
     border: 1.5px solid rgba(255, 255, 255, 0.96);
-    border-radius: 24px; padding: 18px 16px;
-    margin-top: 18px;
-    box-shadow: 0 6px 18px rgba(68, 82, 102, 0.06);
+    border-radius: 24px; padding: 18px 16px; margin-top: 18px;
+    box-shadow: 0 8px 22px rgba(68, 82, 102, 0.07);
   }
-  .toolkit-card.featured {
-    border-color: rgba(124, 148, 105, 0.6);
-    box-shadow: 0 10px 24px rgba(124, 148, 105, 0.16);
-  }
-  .toolkit-title {
-    text-align: center; font-weight: 900; color: #364f6b;
-    font-size: 0.98rem; margin: 0 0 12px;
-    display: flex; align-items: center; justify-content: center; gap: 6px;
-  }
-  .toolkit-tabs {
-    display: grid; grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 6px; margin-bottom: 14px;
-  }
+  .toolkit-card.featured { border-color: rgba(124, 148, 105, 0.65); box-shadow: 0 10px 26px rgba(124, 148, 105, 0.18); }
+  .toolkit-title { text-align: center; font-weight: 900; color: #364f6b; font-size: 0.98rem; margin: 0 0 12px; display: flex; align-items: center; justify-content: center; gap: 6px; }
+  .toolkit-tabs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin-bottom: 14px; }
   .toolkit-tab {
-    border: 1.5px solid rgba(108, 141, 181, 0.25);
-    background: rgba(255, 255, 255, 0.85); color: var(--text-main);
-    border-radius: 14px; padding: 8px 6px;
+    border: 1.5px solid rgba(108, 141, 181, 0.25); background: rgba(255, 255, 255, 0.88);
+    color: var(--text-main); border-radius: 14px; padding: 8px 6px;
     font-size: 0.8rem; font-weight: 700; cursor: pointer;
-    display: flex; align-items: center; justify-content: center; gap: 4px;
-    transition: all 0.2s;
+    display: flex; align-items: center; justify-content: center; gap: 4px; transition: all 0.22s;
   }
-  .toolkit-tab.active {
-    background: var(--primary); color: #ffffff; border-color: var(--primary);
-    box-shadow: 0 5px 14px rgba(108, 141, 181, 0.28);
-  }
+  .toolkit-tab.active { background: var(--primary); color: #ffffff; border-color: var(--primary); box-shadow: 0 5px 14px rgba(108, 141, 181, 0.28); }
   .toolkit-pane { display: none; text-align: center; }
-  .toolkit-pane.active { display: block; animation: fadeInOverlay 0.25s ease; }
+  .toolkit-pane.active { display: block; animation: fadeInOverlay 0.28s ease; }
 
-  /* Tab 1: 4-4-6 蓮花進度環深呼吸 */
+  /* 12瓣水彩蓮花呼吸曼陀羅 */
   .breath-ring-stage {
-    position: relative; width: 152px; height: 152px;
-    margin: 6px auto 12px;
+    position: relative; width: 174px; height: 174px;
+    margin: 4px auto 10px;
     display: flex; align-items: center; justify-content: center;
   }
-  .breath-svg-ring {
-    position: absolute; inset: 0; width: 152px; height: 152px;
-    transform: rotate(-90deg);
-  }
-  .breath-progress-arc {
-    transition: stroke-dashoffset 0.95s linear;
-  }
-  .breath-halo {
-    position: absolute; width: 84px; height: 84px; border-radius: 50%;
-    background: rgba(124, 148, 105, 0.2);
+  .breath-svg-ring { position: absolute; inset: 0; width: 174px; height: 174px; transform: rotate(-90deg); }
+  .breath-progress-arc { transition: stroke-dashoffset 0.95s linear; }
+  .lotus-svg {
+    position: absolute; width: 174px; height: 174px;
     transition: transform 4s ease-in-out, opacity 4s ease-in-out;
+    transform: scale(0.62) rotate(0deg); opacity: 0.72;
+    pointer-events: none;
   }
-  .breath-halo.inhale { transform: scale(1.52); opacity: 0.5; transition-duration: 4s; }
-  .breath-halo.hold { transform: scale(1.52); opacity: 0.36; transition-duration: 0.4s; }
-  .breath-halo.exhale { transform: scale(0.96); opacity: 0.14; transition-duration: 6s; }
+  .lotus-svg.inhale { transform: scale(1.04) rotate(36deg); opacity: 1; transition-duration: 4s; }
+  .lotus-svg.hold { transform: scale(1.04) rotate(42deg); opacity: 0.96; transition-duration: 0.6s; }
+  .lotus-svg.exhale { transform: scale(0.62) rotate(0deg); opacity: 0.66; transition-duration: 6s; }
+
   .breath-circle {
-    position: relative; z-index: 2;
-    width: 76px; height: 76px; border-radius: 50%;
-    background: radial-gradient(circle at 35% 35%, #a8c4e3, #7c9469);
+    position: relative; z-index: 3;
+    width: 72px; height: 72px; border-radius: 50%;
+    background: radial-gradient(circle at 32% 32%, #b8d1ec, #6f8f72);
     color: #ffffff; font-weight: 700; font-size: 0.92rem;
     display: flex; flex-direction: column; align-items: center; justify-content: center;
-    box-shadow: 0 8px 20px rgba(108, 141, 181, 0.28);
+    box-shadow: 0 8px 20px rgba(108, 141, 181, 0.3);
     transition: transform 4s ease-in-out;
   }
-  .breath-circle.inhale { transform: scale(1.44); transition-duration: 4s; }
-  .breath-circle.hold { transform: scale(1.44); transition-duration: 0.4s; }
+  .breath-circle.inhale { transform: scale(1.22); transition-duration: 4s; }
+  .breath-circle.hold { transform: scale(1.22); transition-duration: 0.4s; }
   .breath-circle.exhale { transform: scale(0.96); transition-duration: 6s; }
   .breath-sec { font-size: 0.78rem; opacity: 0.95; margin-top: 2px; }
   .breath-cue { font-weight: 700; color: #364f6b; font-size: 0.95rem; }
   .breath-meta { font-size: 0.8rem; color: var(--text-muted); margin-top: 4px; }
   .breath-controls { display: flex; justify-content: center; gap: 8px; margin-top: 12px; flex-wrap: wrap; }
 
-  /* Tab 2: 5-4-3-2-1 互動感官著地 */
+  /* 5-4-3-2-1 感官著地（含手繪描繪打勾動畫） */
+  .ground-progress-bar { height: 6px; background: rgba(255, 255, 255, 0.9); border-radius: 99px; overflow: hidden; margin-bottom: 10px; }
+  .ground-progress-fill { height: 100%; width: 0%; background: linear-gradient(90deg, var(--primary), var(--sage)); transition: width 0.35s ease; }
   .ground-list { text-align: left; display: flex; flex-direction: column; gap: 8px; }
   .ground-item {
     display: flex; align-items: center; gap: 10px;
-    background: rgba(255, 255, 255, 0.9);
-    border: 1.5px solid rgba(108, 141, 181, 0.2);
-    border-radius: 14px; padding: 10px 13px;
-    cursor: pointer; text-align: left; width: 100%;
-    transition: all 0.22s;
+    background: rgba(255, 255, 255, 0.92); border: 1.5px solid rgba(108, 141, 181, 0.2);
+    border-radius: 15px; padding: 10px 13px; cursor: pointer; text-align: left; width: 100%;
+    transition: all 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
   }
-  .ground-item:hover { border-color: var(--sage); background: #ffffff; }
+  .ground-item:hover { border-color: var(--sage); background: #ffffff; transform: translateX(3px); }
   .ground-item.done { background: var(--sage-soft); border-color: var(--sage); color: var(--sage-dark); }
   .ground-badge {
-    width: 28px; height: 28px; border-radius: 50%; flex-shrink: 0;
+    width: 30px; height: 30px; border-radius: 50%; flex-shrink: 0;
     background: var(--primary-soft); color: var(--primary-hover);
-    font-weight: 900; font-size: 0.9rem;
-    display: flex; align-items: center; justify-content: center;
+    font-weight: 900; font-size: 0.88rem;
+    display: flex; align-items: center; justify-content: center; transition: all 0.28s;
   }
-  .ground-item.done .ground-badge { background: var(--sage); color: #ffffff; }
-  .ground-item.done .ground-text { text-decoration: line-through; opacity: 0.82; }
+  .ground-item.done .ground-badge { background: var(--sage); color: #ffffff; transform: scale(1.08); }
+  .ground-check-path { stroke-dasharray: 24; stroke-dashoffset: 24; transition: stroke-dashoffset 0.35s ease; }
+  .ground-item.done .ground-check-path { stroke-dashoffset: 0; }
+  .ground-item.done .ground-text { text-decoration: line-through; opacity: 0.8; }
 
-  /* Tab 3: 五聲音階療癒泡泡墊 */
+  /* 果凍彈跳＋微粒濺射音階泡泡墊 */
   .bubble-tray {
     display: grid; grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 12px; max-width: 280px; margin: 10px auto 12px;
-    padding: 14px; border-radius: 22px;
-    background: rgba(255, 255, 255, 0.72);
-    border: 1.5px solid rgba(124, 148, 105, 0.22);
+    gap: 12px; max-width: 286px; margin: 10px auto 12px;
+    padding: 15px; border-radius: 24px;
+    background: rgba(255, 255, 255, 0.78);
+    border: 1.5px solid rgba(124, 148, 105, 0.24);
+    box-shadow: inset 0 2px 8px rgba(68, 82, 102, 0.06);
   }
   .pop-bubble {
     aspect-ratio: 1; border-radius: 50%; border: none;
-    cursor: pointer; position: relative;
-    background: radial-gradient(circle at 32% 28%, #ffffff 0%, var(--b-color, #b7d7f2) 55%, var(--b-deep, #89b2d6) 100%);
-    box-shadow: 0 5px 10px rgba(68, 82, 102, 0.16), inset 0 -3px 6px rgba(0, 0, 0, 0.08);
-    transition: transform 0.18s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.18s, opacity 0.2s;
+    cursor: pointer; position: relative; overflow: visible;
+    background: radial-gradient(circle at 32% 28%, #ffffff 0%, var(--b-color, #b7d7f2) 52%, var(--b-deep, #89b2d6) 100%);
+    box-shadow: 0 6px 12px rgba(68, 82, 102, 0.16), inset 0 -3px 6px rgba(0, 0, 0, 0.08);
+    transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.2s, opacity 0.2s;
   }
-  .pop-bubble:hover:not(.popped) { transform: scale(1.08); }
+  .pop-bubble::after {
+    content: ""; position: absolute; top: 18%; left: 22%; width: 26%; height: 18%;
+    border-radius: 50%; background: rgba(255, 255, 255, 0.78); transform: rotate(-28deg); pointer-events: none;
+  }
+  .pop-bubble:hover:not(.popped) { transform: scale(1.1); }
   .pop-bubble.popped {
+    animation: jellyPop 0.34s cubic-bezier(0.34, 1.56, 0.64, 1);
     transform: scale(0.84);
-    box-shadow: inset 0 4px 8px rgba(68, 82, 102, 0.22);
-    opacity: 0.52;
+    box-shadow: inset 0 4px 8px rgba(68, 82, 102, 0.24);
+    opacity: 0.54;
+  }
+  @keyframes jellyPop {
+    0% { transform: scale(1); }
+    40% { transform: scale(1.18, 0.82); }
+    75% { transform: scale(0.8, 0.92); }
+    100% { transform: scale(0.84); }
+  }
+  .pop-spark {
+    position: fixed; width: 7px; height: 7px; border-radius: 50%;
+    pointer-events: none; z-index: 99998;
+    animation: sparkBurst 0.55s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  }
+  @keyframes sparkBurst {
+    0% { transform: translate(0, 0) scale(1.2); opacity: 1; }
+    100% { transform: translate(var(--sx), var(--sy)) scale(0.1); opacity: 0; }
   }
   .bubble-hint { font-size: 0.82rem; color: var(--text-muted); margin: 0 0 8px; }
 
-  /* 神秘樹洞（30則＋送出微光互動） */
-  .tree-hole-box {
-    background: #f2f6fa; border-left: 5px solid var(--primary);
-    padding: 16px 18px; margin-top: 18px; border-radius: 16px;
-  }
+  /* 神秘樹洞 */
+  .tree-hole-box { background: #f2f6fa; border-left: 5px solid var(--primary); padding: 16px 18px; margin-top: 18px; border-radius: 16px; }
   .tree-hole-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
-  .tree-hole-msg {
-    margin: 10px 0 12px; color: var(--text-main);
-    font-family: var(--font-hand); font-size: 1.1rem; line-height: 1.65;
-  }
+  .tree-hole-msg { margin: 10px 0 12px; color: var(--text-main); font-family: var(--font-hand); font-size: 1.1rem; line-height: 1.65; }
   .tree-hole-actions { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
   .btn-mini-ghost {
-    background: rgba(255, 255, 255, 0.92);
-    border: 1px solid rgba(108, 141, 181, 0.3);
-    color: var(--primary-hover);
-    border-radius: var(--radius-pill);
-    padding: 5px 12px; font-size: 0.79rem; font-weight: 700;
-    cursor: pointer; display: inline-flex; align-items: center; gap: 5px;
-    transition: background-color 0.2s, transform 0.15s;
+    background: rgba(255, 255, 255, 0.94); border: 1px solid rgba(108, 141, 181, 0.3);
+    color: var(--primary-hover); border-radius: var(--radius-pill);
+    padding: 5px 12px; font-size: 0.79rem; font-weight: 700; cursor: pointer;
+    display: inline-flex; align-items: center; gap: 5px; transition: all 0.2s;
   }
   .btn-mini-ghost:hover { background: #ffffff; transform: translateY(-1px); }
   .btn-glow-react.sent { background: var(--gold-soft); border-color: var(--gold); color: var(--amber-text); }
 
-  /* 36 張 4 主題手繪 3D 心靈維他命卡 */
+  /* 燙金流光 3D 繪本心靈維他命卡 */
   .vitamin-wrap { margin-top: 20px; }
   .vitamin-card {
     appearance: none; border: none; background: transparent; padding: 0;
-    perspective: 1100px; width: 100%; height: 208px;
+    perspective: 1200px; width: 100%; height: 220px;
     cursor: pointer; display: block; text-align: center;
   }
   .vitamin-inner {
     position: relative; width: 100%; height: 100%;
-    transition: transform 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+    transition: transform 0.85s cubic-bezier(0.22, 1.12, 0.36, 1);
     transform-style: preserve-3d; -webkit-transform-style: preserve-3d;
   }
   .vitamin-card.flipped .vitamin-inner { transform: rotateY(180deg); }
   .vitamin-face {
-    position: absolute; inset: 0;
+    position: absolute; inset: 0; overflow: hidden;
     backface-visibility: hidden; -webkit-backface-visibility: hidden;
     display: flex; flex-direction: column; align-items: center; justify-content: center;
-    border-radius: 24px; padding: 18px 22px;
-    border: 2.5px solid #ead07a;
-    box-shadow: 0 12px 26px rgba(183, 121, 31, 0.12);
+    border-radius: 24px; padding: 20px 24px;
+    border: 2.5px solid #e6c66a;
+    box-shadow: 0 14px 30px rgba(183, 121, 31, 0.14);
   }
-  .vitamin-front { background: linear-gradient(135deg, #fffdf4, #fef4d4); }
-  .vitamin-front:hover { background: linear-gradient(135deg, #fffef8, #fdedbe); }
+  .vitamin-face::before {
+    content: ""; position: absolute; inset: 8px;
+    border: 1.2px dashed rgba(183, 121, 31, 0.32);
+    border-radius: 17px; pointer-events: none;
+  }
+  .vitamin-front { background: linear-gradient(135deg, #fffdf4, #fef2cc); }
+  .vitamin-front::after {
+    content: ""; position: absolute; top: -20%; left: -120%; width: 55%; height: 140%;
+    background: linear-gradient(115deg, transparent 20%, rgba(255, 255, 255, 0.65) 50%, transparent 80%);
+    animation: foilSweep 4.2s ease-in-out infinite; pointer-events: none;
+  }
+  @keyframes foilSweep { 0%, 60% { left: -120%; } 100% { left: 150%; } }
   .vitamin-back { transform: rotateY(180deg); background: #fffefb; }
-  .vitamin-back.theme-seed { border-color: #9eb88b; background: linear-gradient(160deg, #ffffff, #f3f8ef); }
-  .vitamin-back.theme-star { border-color: #9cb4d6; background: linear-gradient(160deg, #ffffff, #f0f5fc); }
-  .vitamin-back.theme-breeze { border-color: #8fb8ae; background: linear-gradient(160deg, #ffffff, #eef7f5); }
-  .vitamin-back.theme-sun { border-color: #eab38d; background: linear-gradient(160deg, #ffffff, #fdf5ef); }
+  .vitamin-back.theme-seed { border-color: #9eb88b; background: linear-gradient(160deg, #ffffff, #f2f8ee); }
+  .vitamin-back.theme-star { border-color: #9cb4d6; background: linear-gradient(160deg, #ffffff, #eef4fc); }
+  .vitamin-back.theme-breeze { border-color: #8fb8ae; background: linear-gradient(160deg, #ffffff, #edf7f5); }
+  .vitamin-back.theme-sun { border-color: #eab38d; background: linear-gradient(160deg, #ffffff, #fdf4ed); }
 
-  .vitamin-art { width: 80px; height: 52px; margin-bottom: 6px; }
+  .vitamin-art { width: 96px; height: 60px; margin-bottom: 6px; }
   .vitamin-text { font-family: var(--font-hand); font-weight: 700; color: #5b483a; font-size: 1.18rem; line-height: 1.55; }
   .vitamin-tag { font-size: 0.77rem; color: var(--text-light); margin-top: 8px; display: inline-flex; align-items: center; gap: 4px; }
   .vitamin-redraw-row { display: none; justify-content: center; align-items: center; gap: 10px; margin-top: 10px; }
   .vitamin-redraw-row.show { display: flex; }
 
-  /* 小杜同學 AI 陪伴卡、留言區與專線 */
+  /* 小杜同學 AI 陪伴卡、留言與專線 */
   .ai-companion-box {
     background: linear-gradient(135deg, #faf3ee, #f2f5ee);
     border: 1.5px solid rgba(217, 140, 110, 0.28);
     padding: 18px; margin-top: 20px; border-radius: 20px; text-align: center;
   }
-  .ai-companion-box h4 {
-    margin: 0 0 6px; color: var(--wood); font-size: 1.02rem;
-    display: inline-flex; align-items: center; justify-content: center; gap: 6px;
-  }
+  .ai-companion-box h4 { margin: 0 0 6px; color: var(--wood); font-size: 1.02rem; display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
   .ai-companion-box p { margin: 0 0 12px; color: var(--text-muted); font-size: 0.9rem; line-height: 1.55; }
   .btn-ai-link {
     display: inline-flex; align-items: center; gap: 6px;
-    background: linear-gradient(135deg, var(--accent), #e39e82);
-    color: #ffffff; text-decoration: none;
-    padding: 9px 22px; border-radius: var(--radius-pill);
-    font-size: 0.92rem; font-weight: 700;
-    box-shadow: 0 6px 14px rgba(217, 140, 110, 0.32);
-    transition: transform 0.2s, box-shadow 0.2s;
+    background: linear-gradient(135deg, var(--accent), #e39e82); color: #ffffff;
+    text-decoration: none; padding: 9px 22px; border-radius: var(--radius-pill);
+    font-size: 0.92rem; font-weight: 700; box-shadow: 0 6px 14px rgba(217, 140, 110, 0.32); transition: all 0.2s;
   }
   .btn-ai-link:hover { transform: translateY(-2px); box-shadow: 0 8px 18px rgba(217, 140, 110, 0.42); }
 
@@ -899,50 +891,30 @@
   .char-counter.near-limit { color: var(--accent-hover); font-weight: 700; }
 
   .sync-retry-banner {
-    display: none; align-items: center; justify-content: space-between;
-    gap: 10px; flex-wrap: wrap;
-    background: #fff7ed; border: 1.5px solid #f4b78a;
-    color: #9a471a; padding: 12px 15px; border-radius: 16px;
-    margin-bottom: 16px; font-size: 0.87rem; line-height: 1.5;
+    display: none; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+    background: #fff7ed; border: 1.5px solid #f4b78a; color: #9a471a;
+    padding: 12px 15px; border-radius: 16px; margin-bottom: 16px; font-size: 0.87rem; line-height: 1.5;
   }
   .sync-retry-banner.show { display: flex; }
-  .btn-retry-sync {
-    background: var(--accent); color: #ffffff; border: none;
-    border-radius: var(--radius-pill); padding: 6px 14px;
-    font-size: 0.82rem; font-weight: 700; cursor: pointer; flex-shrink: 0;
-  }
+  .btn-retry-sync { background: var(--accent); color: #ffffff; border: none; border-radius: var(--radius-pill); padding: 6px 14px; font-size: 0.82rem; font-weight: 700; cursor: pointer; flex-shrink: 0; }
   .final-error-hint {
-    display: none; margin-top: 10px; padding: 10px 14px;
-    border-radius: 14px; background: var(--danger-soft);
-    border: 1px solid #e99a9a; color: var(--danger-hover);
-    font-size: 0.85rem; line-height: 1.55;
+    display: none; margin-top: 10px; padding: 10px 14px; border-radius: 14px;
+    background: var(--danger-soft); border: 1px solid #e99a9a; color: var(--danger-hover); font-size: 0.85rem; line-height: 1.55;
   }
   .final-error-hint.show { display: block; }
 
-  .support-footer {
-    margin-top: 24px; padding: 16px; border-radius: 18px;
-    background: rgba(255, 255, 255, 0.65);
-    text-align: center; color: var(--text-muted); font-size: 0.85rem; line-height: 1.75;
-  }
+  .support-footer { margin-top: 24px; padding: 16px; border-radius: 18px; background: rgba(255, 255, 255, 0.68); text-align: center; color: var(--text-muted); font-size: 0.85rem; line-height: 1.75; }
   .support-footer p { margin: 4px 0; }
-  .support-footer a {
-    color: var(--primary-hover); font-weight: 700; text-decoration: none;
-    border-bottom: 1px dashed rgba(86, 119, 160, 0.45); padding-bottom: 1px;
-  }
-  .btn-copy-line {
-    background: var(--sage-soft); color: var(--sage-dark);
-    border: 1px solid rgba(124, 148, 105, 0.35);
-    border-radius: var(--radius-pill); padding: 2px 10px;
-    font-size: 0.82rem; font-weight: 700; cursor: pointer; margin-left: 4px;
-  }
+  .support-footer a { color: var(--primary-hover); font-weight: 700; text-decoration: none; border-bottom: 1px dashed rgba(86, 119, 160, 0.45); padding-bottom: 1px; }
+  .btn-copy-line { background: var(--sage-soft); color: var(--sage-dark); border: 1px solid rgba(124, 148, 105, 0.35); border-radius: var(--radius-pill); padding: 2px 10px; font-size: 0.82rem; font-weight: 700; cursor: pointer; margin-left: 4px; }
 
   /* =========================================================
-     3 模式全螢幕煩惱釋放舞台（碎紙機 / 營火 / 紙飛機）
+     三大全螢幕動態釋放劇場（旋轉齒輪碎紙機 / 星夜森林營火 / 摺紙起飛星海）
      ========================================================= */
   #ritual-overlay {
     position: fixed; inset: 0;
-    background: rgba(28, 33, 44, 0.94);
-    backdrop-filter: blur(8px);
+    background: radial-gradient(circle at 50% 35%, rgba(44, 52, 72, 0.96), rgba(20, 24, 34, 0.98));
+    backdrop-filter: blur(10px);
     z-index: 10000; display: none;
     flex-direction: column; align-items: center; justify-content: center;
     padding: 20px; overflow: hidden;
@@ -950,136 +922,121 @@
   .ritual-scene { display: none; flex-direction: column; align-items: center; }
   .ritual-scene.active { display: flex; }
 
-  /* 場景 1：雙刃碎紙機 */
-  .shredder-stage {
-    position: relative; width: min(330px, 92vw); height: 445px;
-    display: flex; flex-direction: column; align-items: center;
-  }
-  .paper-viewport {
-    position: relative; width: 270px; height: 215px;
-    overflow: hidden; display: flex; align-items: flex-end; justify-content: center; z-index: 20;
-  }
+  /* 劇場 1：雙刃齒輪碎紙機 */
+  .shredder-stage { position: relative; width: min(340px, 92vw); height: 455px; display: flex; flex-direction: column; align-items: center; }
+  .paper-viewport { position: relative; width: 274px; height: 218px; overflow: hidden; display: flex; align-items: flex-end; justify-content: center; z-index: 20; }
   .paper-sheet {
-    width: 248px; min-height: 170px; max-height: 196px;
-    background: repeating-linear-gradient(180deg, #fffef9 0px, #fffef9 27px, #e6eef5 28px);
-    padding: 20px 22px; font-family: var(--font-hand);
-    color: #3a4350; font-size: 1.32rem; line-height: 1.5; font-weight: 700;
-    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3);
+    width: 252px; min-height: 174px; max-height: 200px;
+    background: linear-gradient(90deg, transparent 24px, rgba(224, 123, 112, 0.38) 24px, rgba(224, 123, 112, 0.38) 26px, transparent 26px),
+                repeating-linear-gradient(180deg, #fffef9 0px, #fffef9 27px, #e3edf5 28px);
+    padding: 22px 20px 18px 34px; font-family: var(--font-hand);
+    color: #3a4350; font-size: 1.3rem; line-height: 1.5; font-weight: 700;
+    box-shadow: 0 10px 26px rgba(0, 0, 0, 0.34);
     text-align: center; border-radius: 4px 4px 0 0;
     display: flex; align-items: center; justify-content: center;
     word-break: break-word; overflow: hidden;
     transform: translateY(-16px);
     transition: transform 3.1s cubic-bezier(0.25, 0.1, 0.35, 1);
   }
-  .paper-sheet.shredding { transform: translateY(215px); }
+  .paper-sheet.shredding { transform: translateY(220px); }
   .shredder-body {
-    position: relative; width: 100%; height: 84px;
-    background: linear-gradient(180deg, #434f63 0%, #272e3a 100%);
-    border-radius: 14px; box-shadow: 0 12px 28px rgba(0, 0, 0, 0.5);
-    z-index: 40; border-top: 4px solid #63738c;
+    position: relative; width: 100%; height: 92px;
+    background: linear-gradient(180deg, #4b576d 0%, #272f3d 100%);
+    border-radius: 16px; box-shadow: 0 14px 32px rgba(0, 0, 0, 0.55);
+    z-index: 40; border-top: 4px solid #6c7c96;
     display: flex; justify-content: center; align-items: center;
   }
-  .shredder-body.vibrating { animation: shredderShake 0.09s linear infinite; }
-  @keyframes shredderShake { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-1.5px); } 75% { transform: translateX(1.5px); } }
-  .shredder-slot { width: 84%; height: 10px; background: #141820; border-radius: 6px; box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.9); }
-  .led-light { width: 10px; height: 10px; background: #d97777; border-radius: 50%; position: absolute; right: 16px; top: 12px; box-shadow: 0 0 6px #d97777; }
-  .led-light.active { background: #68d391; box-shadow: 0 0 12px #68d391; animation: blink 0.14s infinite; }
+  .shredder-body.vibrating { animation: shredderShake 0.085s linear infinite; }
+  @keyframes shredderShake { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-1.8px); } 75% { transform: translateX(1.8px); } }
+  .shredder-slot { width: 80%; height: 11px; background: #12161e; border-radius: 6px; box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.95); }
+  .shredder-gear { position: absolute; left: 16px; width: 24px; height: 24px; opacity: 0.72; }
+  .shredder-body.vibrating .shredder-gear { animation: svgSpin 0.75s linear infinite; }
+  .led-light { width: 11px; height: 11px; background: #d97777; border-radius: 50%; position: absolute; right: 16px; top: 14px; box-shadow: 0 0 6px #d97777; }
+  .led-light.active { background: #68d391; box-shadow: 0 0 14px #68d391; animation: blink 0.14s infinite; }
   @keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: 0.35; } }
   .strips-zone {
-    position: relative; width: 260px; height: 150px;
+    position: relative; width: 266px; height: 152px;
     overflow: hidden; z-index: 30; pointer-events: none;
-    -webkit-mask-image: linear-gradient(to bottom, #000 68%, transparent 100%);
-    mask-image: linear-gradient(to bottom, #000 68%, transparent 100%);
+    -webkit-mask-image: linear-gradient(to bottom, #000 66%, transparent 100%);
+    mask-image: linear-gradient(to bottom, #000 66%, transparent 100%);
   }
   .shred-strip { position: absolute; top: -4px; background: #fffef9; border-radius: 2px; opacity: 0; }
   @keyframes fallStrip {
     0% { transform: translateY(0) rotate(0deg); opacity: 1; }
-    85% { opacity: 0.9; }
-    100% { transform: translateY(200px) rotate(var(--rot)); opacity: 0; }
+    85% { opacity: 0.92; }
+    100% { transform: translateY(205px) rotate(var(--rot)); opacity: 0; }
   }
 
-  /* 場景 2：暖心營火 */
+  /* 劇場 2：星夜森林營火 */
   .campfire-stage {
-    position: relative; width: min(330px, 92vw); height: 390px;
+    position: relative; width: min(350px, 94vw); height: 400px;
     display: flex; flex-direction: column; align-items: center; justify-content: flex-end;
+    overflow: hidden; border-radius: 26px;
   }
+  .campfire-backdrop { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 5; }
   .campfire-note {
-    position: absolute; top: 24px;
-    width: 220px; min-height: 110px; max-height: 140px;
-    background: #fff9ec; border-radius: 10px; padding: 16px;
+    position: absolute; top: 34px; width: 224px; min-height: 108px; max-height: 140px;
+    background: linear-gradient(160deg, #fffaf0, #f8ecd5);
+    border: 1.5px solid #e2cba6; border-radius: 10px; padding: 16px;
     font-family: var(--font-hand); color: #5b483a; font-size: 1.2rem; font-weight: 700;
     display: flex; align-items: center; justify-content: center; text-align: center;
     word-break: break-word; overflow: hidden;
-    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
-    transition: transform 2.4s ease-in, opacity 2.4s ease-in, filter 2.4s ease-in;
-    z-index: 20;
+    box-shadow: 0 10px 26px rgba(0, 0, 0, 0.38);
+    transition: transform 2.4s ease-in, opacity 2.4s ease-in, filter 2.4s ease-in; z-index: 20;
   }
   .campfire-note.burning {
-    transform: translateY(155px) scale(0.32) rotate(8deg);
-    opacity: 0;
-    filter: sepia(1) brightness(1.4) blur(2px);
+    transform: translateY(165px) scale(0.28) rotate(10deg);
+    opacity: 0; filter: sepia(1) brightness(1.6) blur(2px);
   }
-  .campfire-svg { width: 185px; height: 185px; position: relative; z-index: 30; }
-  .flame-outer { transform-origin: 90px 140px; animation: flameDance 0.55s ease-in-out infinite alternate; }
-  .flame-inner { transform-origin: 90px 142px; animation: flameDance 0.42s ease-in-out infinite alternate-reverse; }
-  @keyframes flameDance {
-    from { transform: scaleY(0.95) skewX(-2.5deg); }
-    to { transform: scaleY(1.07) skewX(2.5deg); }
-  }
+  .campfire-svg { width: 196px; height: 196px; position: relative; z-index: 30; }
+  .flame-outer { transform-origin: 90px 140px; animation: flameDance 0.52s ease-in-out infinite alternate; }
+  .flame-mid { transform-origin: 90px 142px; animation: flameDance 0.44s ease-in-out infinite alternate-reverse; }
+  .flame-inner { transform-origin: 90px 144px; animation: flameDance 0.36s ease-in-out infinite alternate; }
+  @keyframes flameDance { from { transform: scaleY(0.94) skewX(-3deg); } to { transform: scaleY(1.09) skewX(3deg); } }
   .ember-dot {
-    position: absolute; bottom: 85px; width: 7px; height: 7px;
-    border-radius: 50%; background: #fbd38d;
-    box-shadow: 0 0 10px #f6ad55; z-index: 35; pointer-events: none;
+    position: absolute; bottom: 88px; width: 7px; height: 7px; border-radius: 50%;
+    background: #fbd38d; box-shadow: 0 0 12px #f6ad55; z-index: 35; pointer-events: none;
   }
-  @keyframes riseEmber {
-    0% { transform: translate(0, 0) scale(1); opacity: 1; }
-    100% { transform: translate(var(--dx), -240px) scale(0.2); opacity: 0; }
-  }
+  @keyframes riseEmber { 0% { transform: translate(0, 0) scale(1); opacity: 1; } 100% { transform: translate(var(--dx), -260px) scale(0.15); opacity: 0; } }
 
-  /* 場景 3：星空紙飛機 */
+  /* 劇場 3：星海弧線紙飛機 */
   .plane-stage {
-    position: relative; width: min(350px, 94vw); height: 340px;
+    position: relative; width: min(360px, 94vw); height: 350px;
     display: flex; flex-direction: column; align-items: center; justify-content: center;
-    overflow: hidden;
+    overflow: hidden; border-radius: 26px;
   }
+  .plane-sky-svg { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
   .plane-note-preview {
-    font-family: var(--font-hand); color: #e2e8f0;
-    font-size: 1.15rem; margin-bottom: 18px;
-    background: rgba(255, 255, 255, 0.1);
+    position: relative; z-index: 10; font-family: var(--font-hand); color: #f1f5f9;
+    font-size: 1.12rem; margin-bottom: 18px;
+    background: rgba(255, 255, 255, 0.12); border: 1px solid rgba(255, 255, 255, 0.2);
     padding: 8px 18px; border-radius: var(--radius-pill);
     max-width: 90%; text-align: center;
-    transition: opacity 0.8s ease;
+    transition: transform 0.7s ease, opacity 0.7s ease;
   }
+  .plane-note-preview.folded { transform: scale(0.4) rotateX(70deg); opacity: 0; }
   .plane-svg {
-    width: 116px; height: 116px;
-    transform: translate(-110px, 75px) rotate(-14deg) scale(1);
-    transition: transform 2.8s cubic-bezier(0.22, 0.65, 0.25, 1), opacity 2.8s ease-in;
-    filter: drop-shadow(0 6px 16px rgba(186, 230, 253, 0.45));
+    position: relative; z-index: 15; width: 122px; height: 122px;
+    transform: translate(-115px, 78px) rotate(-14deg) scale(1);
+    filter: drop-shadow(0 8px 18px rgba(186, 230, 253, 0.5));
   }
-  .plane-svg.flying {
-    transform: translate(185px, -145px) rotate(-26deg) scale(0.32);
-    opacity: 0;
+  .plane-svg.flying { animation: planeArc 2.75s cubic-bezier(0.24, 0.65, 0.25, 1) forwards; }
+  @keyframes planeArc {
+    0% { transform: translate(-115px, 78px) rotate(-12deg) scale(1); opacity: 1; }
+    35% { transform: translate(-12px, 12px) rotate(-22deg) scale(0.92); opacity: 1; }
+    72% { transform: translate(102px, -74px) rotate(-28deg) scale(0.62); opacity: 0.9; }
+    100% { transform: translate(195px, -160px) rotate(-32deg) scale(0.25); opacity: 0; }
   }
-  .star-dust {
-    position: absolute; width: 6px; height: 6px; border-radius: 50%;
-    background: #fef08a; box-shadow: 0 0 8px #fef08a; pointer-events: none;
-  }
-  @keyframes twinkleFade {
-    0% { transform: scale(1.2); opacity: 0.95; }
-    100% { transform: scale(0.2); opacity: 0; }
-  }
+  .star-dust { position: absolute; width: 7px; height: 7px; border-radius: 50%; background: #fef08a; box-shadow: 0 0 10px #fef08a; pointer-events: none; z-index: 12; }
+  @keyframes twinkleFade { 0% { transform: scale(1.3); opacity: 1; } 100% { transform: scale(0.15); opacity: 0; } }
 
-  .ritual-caption {
-    color: #cbd5e1; font-size: 1rem; font-weight: 500;
-    margin-top: 12px; letter-spacing: 0.5px; text-align: center;
-  }
+  .ritual-caption { color: #cbd5e1; font-size: 1rem; font-weight: 500; margin-top: 12px; letter-spacing: 0.5px; text-align: center; }
 
   /* =========================================================
      彈窗：釋放完成 / 最終感謝 / 使用前聲明
      ========================================================= */
   .modal-overlay {
-    position: fixed; inset: 0;
-    background: rgba(34, 42, 54, 0.56);
+    position: fixed; inset: 0; background: rgba(34, 42, 54, 0.56);
     backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
     z-index: 10001; display: none; align-items: center; justify-content: center;
     padding: 18px; animation: fadeInOverlay 0.35s ease;
@@ -1090,8 +1047,8 @@
     z-index: 10002;
   }
   .modal-card {
-    background: #fffdf9; width: 100%; max-width: 390px;
-    padding: 30px 26px; border-radius: 30px; text-align: center;
+    background: #fffdf9; width: 100%; max-width: 390px; padding: 30px 26px;
+    border-radius: 30px; text-align: center;
     box-shadow: 0 22px 54px rgba(30, 41, 59, 0.24);
     border: 1.5px solid rgba(255, 255, 255, 0.95);
     animation: popIn 0.45s cubic-bezier(0.175, 0.885, 0.32, 1.2);
@@ -1100,37 +1057,23 @@
   @keyframes popIn { from { transform: scale(0.86); opacity: 0; } to { transform: scale(1); opacity: 1; } }
 
   #consent-overlay {
-    position: fixed; inset: 0;
-    background: rgba(45, 55, 72, 0.52);
+    position: fixed; inset: 0; background: rgba(45, 55, 72, 0.52);
     backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
     z-index: 99999; display: flex; justify-content: center; align-items: center;
     padding: 16px; transition: opacity 0.45s ease;
   }
   .consent-card {
-    background: rgba(255, 253, 249, 0.97);
-    width: 100%; max-width: 500px; border-radius: 26px;
-    padding: 20px 22px 18px;
+    background: rgba(255, 253, 249, 0.97); width: 100%; max-width: 500px;
+    border-radius: 26px; padding: 20px 22px 18px;
     box-shadow: 0 24px 60px rgba(30, 41, 59, 0.25);
-    border: 1.5px solid rgba(255, 255, 255, 0.95);
-    border-top: 6px solid var(--sage);
+    border: 1.5px solid rgba(255, 255, 255, 0.95); border-top: 6px solid var(--sage);
     text-align: left; max-height: 92dvh; overflow-y: auto; position: relative;
   }
-  .consent-header {
-    display: flex; align-items: center; justify-content: center; gap: 10px;
-    padding-bottom: 10px; margin-bottom: 10px;
-    border-bottom: 1.5px dashed #e2e8f0;
-  }
-  .consent-logo {
-    width: 40px; height: 40px; border-radius: 12px; object-fit: cover;
-    border: 2px solid #ffffff; box-shadow: 0 4px 10px rgba(110, 85, 67, 0.14);
-  }
+  .consent-header { display: flex; align-items: center; justify-content: center; gap: 10px; padding-bottom: 10px; margin-bottom: 10px; border-bottom: 1.5px dashed #e2e8f0; }
+  .consent-logo { width: 40px; height: 40px; border-radius: 12px; object-fit: cover; border: 2px solid #ffffff; box-shadow: 0 4px 10px rgba(110, 85, 67, 0.14); }
   .consent-title { font-size: 1.24rem; font-weight: 900; color: #2f3845; margin: 0; }
   .consent-body p { font-size: 0.92rem; color: var(--text-main); line-height: 1.58; margin: 0 0 8px; }
-  .consent-rule {
-    background: rgba(244, 246, 238, 0.76); border-radius: 14px;
-    padding: 9px 13px; margin-bottom: 8px; font-size: 0.91rem; line-height: 1.55;
-    border: 1px solid rgba(124, 148, 105, 0.18);
-  }
+  .consent-rule { background: rgba(244, 246, 238, 0.78); border-radius: 14px; padding: 9px 13px; margin-bottom: 8px; font-size: 0.91rem; line-height: 1.55; border: 1px solid rgba(124, 148, 105, 0.18); }
   .consent-rule strong { display: inline-flex; align-items: center; gap: 5px; margin-bottom: 2px; color: #2f3845; }
   .consent-card .ai-companion-box { padding: 13px 16px; margin-top: 12px; }
   .consent-card .ai-companion-box p { margin: 0 0 9px; font-size: 0.87rem; }
@@ -1138,22 +1081,19 @@
   .consent-alert { color: var(--danger-hover); font-weight: 700; }
   .consent-alert a { color: var(--danger-hover); text-decoration: underline; }
   #agree-btn {
-    background: #c5ced9; color: #ffffff; border: none;
-    padding: 13px 24px; font-size: 0.98rem; border-radius: var(--radius-pill);
-    cursor: not-allowed; transition: background-color 0.3s, transform 0.2s, box-shadow 0.3s;
+    background: #c5ced9; color: #ffffff; border: none; padding: 13px 24px;
+    font-size: 0.98rem; border-radius: var(--radius-pill); cursor: not-allowed;
+    transition: background-color 0.3s, transform 0.2s, box-shadow 0.3s;
     width: 100%; font-weight: 700; margin-top: 6px;
   }
-  #agree-btn.active {
-    background: linear-gradient(135deg, var(--sage) 0%, #627c4f 100%);
-    cursor: pointer; box-shadow: 0 8px 20px rgba(98, 124, 79, 0.34);
-  }
+  #agree-btn.active { background: linear-gradient(135deg, var(--sage) 0%, #627c4f 100%); cursor: pointer; box-shadow: 0 8px 20px rgba(98, 124, 79, 0.34); }
   #agree-btn.active:hover { transform: translateY(-2px); box-shadow: 0 10px 24px rgba(98, 124, 79, 0.44); }
 
-  /* 音樂控制懸浮鈕 */
+  /* 音樂懸浮鈕（播放時啟動躍動音浪與柔光脈衝） */
   .music-control {
     position: fixed; top: 18px; right: 18px;
-    background: rgba(255, 253, 249, 0.94);
-    width: 46px; height: 46px;
+    background: rgba(255, 253, 249, 0.95);
+    width: 48px; height: 48px;
     display: flex; align-items: center; justify-content: center;
     border-radius: 50%; cursor: pointer; z-index: 1000;
     box-shadow: 0 6px 18px rgba(68, 82, 102, 0.14);
@@ -1161,13 +1101,23 @@
     transition: transform 0.25s, box-shadow 0.25s, border-color 0.25s;
     border: 2px solid #ffffff; padding: 0;
   }
-  .music-control:hover { transform: scale(1.08); }
-  .music-control.playing { border-color: var(--sage); box-shadow: 0 0 0 5px rgba(124, 148, 105, 0.2), 0 6px 18px rgba(68, 82, 102, 0.14); }
+  .music-control:hover { transform: scale(1.1); }
+  .music-control.playing {
+    border-color: var(--sage);
+    animation: musicHalo 2.6s ease-in-out infinite;
+  }
+  @keyframes musicHalo {
+    0%, 100% { box-shadow: 0 0 0 4px rgba(124, 148, 105, 0.22), 0 6px 18px rgba(68, 82, 102, 0.14); }
+    50% { box-shadow: 0 0 0 9px rgba(124, 148, 105, 0.1), 0 6px 18px rgba(68, 82, 102, 0.14); }
+  }
+  .eq-bar { transform-box: fill-box; transform-origin: bottom; animation: eqBounce 0.9s ease-in-out infinite alternate; }
+  .eq-bar.b2 { animation-delay: 0.22s; }
+  .eq-bar.b3 { animation-delay: 0.44s; }
+  @keyframes eqBounce { from { transform: scaleY(0.35); } to { transform: scaleY(1); } }
 
-  /* 步驟切換與 Toast */
-  .step { display: none; animation: slideUp 0.42s cubic-bezier(0.22, 1, 0.36, 1); }
+  .step { display: none; animation: slideUp 0.45s cubic-bezier(0.22, 1, 0.36, 1); }
   .step.active { display: block; }
-  @keyframes slideUp { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: translateY(0); } }
+  @keyframes slideUp { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: translateY(0); } }
 
   #toast {
     position: fixed; bottom: 28px; left: 50%;
@@ -1175,29 +1125,26 @@
     background: rgba(45, 55, 72, 0.94); color: #ffffff;
     padding: 11px 22px; border-radius: var(--radius-pill);
     opacity: 0; pointer-events: none; z-index: 100000;
-    font-size: 0.9rem; font-weight: 500;
-    backdrop-filter: blur(6px); box-shadow: 0 10px 26px rgba(0, 0, 0, 0.22);
+    font-size: 0.9rem; font-weight: 500; backdrop-filter: blur(6px);
+    box-shadow: 0 10px 26px rgba(0, 0, 0, 0.22);
     transition: opacity 0.25s ease, transform 0.25s ease;
     max-width: 90vw; text-align: center;
   }
   #toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
 
-  /* =========================================================
-     行動裝置響應式（RWD）與無障礙減少動態
-     ========================================================= */
   @media (max-width: 520px) {
-    body { padding: 14px 12px 40px; }
+    body { padding: 14px 12px 42px; }
     .card { padding: 1.55rem 1.15rem; border-radius: 26px; margin-top: 10px; }
-    h2 { font-size: 1.4rem; }
+    h2 { font-size: 1.42rem; }
     .subtitle { font-size: 0.9rem; margin-bottom: 16px; }
     .emotion-grid { gap: 8px; }
-    .btn-mood { min-height: 112px; padding: 10px 4px; border-radius: 18px; }
-    .hd-mood-svg { width: 46px; height: 46px; }
+    .btn-mood { min-height: 116px; padding: 10px 4px; border-radius: 18px; }
+    .hd-mood-svg { width: 48px; height: 48px; }
     .mood-label { font-size: 0.77rem; }
     .ritual-tab, .toolkit-tab { font-size: 0.75rem; padding: 7px 4px; }
     .music-control { top: 12px; right: 12px; width: 42px; height: 42px; }
     .consent-card { padding: 18px 16px; border-radius: 22px; }
-    .postcard-stamp { width: 52px; height: 52px; }
+    .postcard-stamp { width: 54px; height: 54px; }
   }
 
   @media (prefers-reduced-motion: reduce) {
@@ -1224,31 +1171,24 @@
       <img src="icon-192.png" alt="福科心靈樹洞圖示" class="consent-logo">
       <h2 id="consent-title" class="consent-title">開始使用前請先讀我</h2>
     </div>
-
     <div class="consent-body">
       <p>歡迎來到福科心靈樹洞 <span data-hd-icon="sprout" data-size="18"></span> 為了好好保護你，請先確認以下三件事：</p>
-
       <div class="consent-rule">
         <strong>1. <span data-hd-icon="alert" data-size="18"></span> 這不是即時求助系統</strong><br>
         老師可能無法立刻回覆。如果你現在想傷害自己或別人，請<span class="consent-alert">立刻放下手機，直接找輔導室老師，或撥打 <a href="tel:113">113</a> / <a href="tel:1925">1925</a></span>。
       </div>
-
       <div class="consent-rule">
         <strong>2. <span data-hd-icon="lock" data-size="18"></span> 保密原則與安全例外</strong><br>
         我們會尊重並保護你的隱私，但若涉及<span class="consent-highlight">生命安全、性別平等或法律規定</span>，老師必須啟動通報機制來保護你。
       </div>
-
       <div class="consent-rule">
         <strong>3. <span data-hd-icon="idCard" data-size="18"></span> 請使用真實身分</strong><br>
         請勿冒用他人資料，這樣老師才能真正找到並協助到你。
       </div>
-
       <p style="font-size: 0.85rem; color: var(--text-muted); text-align: center; margin: 10px 0 4px;">
         點擊下方按鈕即代表你已閱讀並瞭解以上內容
       </p>
-
       <button type="button" id="agree-btn" disabled>請閱讀內容 (5)</button>
-
       <div class="ai-companion-box">
         <h4><span data-hd-icon="robot" data-size="22"></span> 害羞找老師？先試試「小杜同學」</h4>
         <p>有些話還不知道怎麼跟大人開口，憋在心裡又好難受？<br>讓 AI 夥伴先陪你聊聊、聽你說心事 <span data-hd-icon="heart" data-size="16"></span></p>
@@ -1262,15 +1202,19 @@
   </div>
 </div>
 
-<!-- 2. 三合一全螢幕煩惱釋放舞台（碎紙機 / 營火 / 紙飛機） -->
+<!-- 2. 三合一全螢幕動態釋放劇場（旋轉齒輪碎紙機 / 星夜森林營火 / 星海摺紙飛機） -->
 <div id="ritual-overlay" role="dialog" aria-modal="true" aria-label="煩惱釋放儀式動畫">
-  <!-- 場景 1：雙刃碎紙機 -->
+  <!-- 劇場 1：雙刃齒輪碎紙機 -->
   <div id="scene-shredder" class="ritual-scene">
     <div class="shredder-stage">
       <div class="paper-viewport">
         <div id="paper-to-shred" class="paper-sheet"></div>
       </div>
       <div id="shredder-body" class="shredder-body">
+        <svg class="shredder-gear" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <circle cx="12" cy="12" r="4" stroke="#cbd5e1" stroke-width="2"/>
+          <path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M19.1 4.9L17 7M7 17l-2.1 2.1" stroke="#cbd5e1" stroke-width="2.2" stroke-linecap="round"/>
+        </svg>
         <div class="shredder-slot"></div>
         <div id="shredder-light" class="led-light"></div>
       </div>
@@ -1279,25 +1223,39 @@
     <p class="ritual-caption">煩惱正在化為紙屑，慢慢離開你⋯</p>
   </div>
 
-  <!-- 場景 2：暖心營火 -->
+  <!-- 劇場 2：星夜森林營火 -->
   <div id="scene-campfire" class="ritual-scene">
     <div id="campfire-stage" class="campfire-stage">
+      <svg class="campfire-backdrop" viewBox="0 0 360 400" fill="none" aria-hidden="true">
+        <circle class="svg-twinkle" cx="56" cy="52" r="2.2" fill="#fef08a"/>
+        <circle class="svg-twinkle" cx="305" cy="70" r="2.5" fill="#fef08a" style="animation-delay:0.8s"/>
+        <circle class="svg-twinkle" cx="110" cy="96" r="1.8" fill="#e2e8f0" style="animation-delay:1.3s"/>
+        <circle class="svg-twinkle" cx="260" cy="40" r="2" fill="#fef08a" style="animation-delay:0.4s"/>
+        <path d="M0 370 L32 300 L64 370 Z M44 370 L78 318 L112 370 Z M255 370 L292 304 L328 370 Z M300 370 L335 322 L360 370 Z" fill="rgba(18, 24, 38, 0.72)"/>
+      </svg>
       <div id="campfire-note" class="campfire-note"></div>
       <svg class="campfire-svg" viewBox="0 0 180 180" fill="none" aria-hidden="true">
-        <ellipse cx="90" cy="152" rx="64" ry="14" fill="rgba(251, 211, 141, 0.16)"/>
-        <path class="flame-outer" d="M90 30c18 28 42 46 42 78 0 24-18 42-42 42s-42-18-42-42c0-18 8-35 20-50 2 12 9 18 14 14 2-16 4-28 8-42z" fill="#f08c4b" stroke="#5b483a" stroke-width="3" stroke-linejoin="round"/>
-        <path class="flame-inner" d="M90 64c12 18 24 32 24 50 0 14-10 26-24 26s-24-12-24-26c0-12 6-22 14-32 1 8 6 12 9 8 1-10 1-18 1-26z" fill="#fbd38d"/>
-        <path d="M90 96c6 9 11 16 11 25 0 7-5 12-11 12s-11-5-11-12c0-7 5-15 11-25z" fill="#fffbeb"/>
-        <rect x="36" y="138" width="108" height="16" rx="8" transform="rotate(-11 90 146)" fill="#8c6244" stroke="#5b483a" stroke-width="3"/>
-        <rect x="36" y="138" width="108" height="16" rx="8" transform="rotate(11 90 146)" fill="#a47551" stroke="#5b483a" stroke-width="3"/>
+        <ellipse cx="90" cy="152" rx="68" ry="15" fill="rgba(251, 211, 141, 0.2)"/>
+        <path class="flame-outer" d="M90 24c20 30 45 50 45 84 0 25-19 44-45 44s-45-19-45-44c0-20 9-38 22-54 2 13 9 19 15 15 2-18 4-30 8-45z" fill="#e87a3d" stroke="#5b483a" stroke-width="3" stroke-linejoin="round"/>
+        <path class="flame-mid" d="M90 52c15 22 31 38 31 61 0 18-13 32-31 32s-31-14-31-32c0-15 7-28 17-39 1 10 6 14 10 10 2-12 2-22 4-32z" fill="#f6ad55"/>
+        <path class="flame-inner" d="M90 84c9 13 17 24 17 37 0 11-8 19-17 19s-17-8-17-19c0-10 5-19 11-27 1 5 4 7 6 4z" fill="#fef3c7"/>
+        <rect x="34" y="138" width="112" height="16" rx="8" transform="rotate(-11 90 146)" fill="#8c6244" stroke="#5b483a" stroke-width="3"/>
+        <rect x="34" y="138" width="112" height="16" rx="8" transform="rotate(11 90 146)" fill="#a47551" stroke="#5b483a" stroke-width="3"/>
       </svg>
     </div>
     <p class="ritual-caption">溫暖的營火接住煩惱，化成點點星火飄向夜空⋯</p>
   </div>
 
-  <!-- 場景 3：星空紙飛機 -->
+  <!-- 劇場 3：星海摺紙飛機 -->
   <div id="scene-plane" class="ritual-scene">
     <div id="plane-stage" class="plane-stage">
+      <svg class="plane-sky-svg" viewBox="0 0 360 350" fill="none" aria-hidden="true">
+        <path d="M306 72A22 22 0 0 1 280 46a22.5 22.5 0 1 0 26 26z" fill="#fef08a" opacity="0.88"/>
+        <circle class="svg-twinkle" cx="62" cy="64" r="2.2" fill="#fef08a"/>
+        <circle class="svg-twinkle" cx="150" cy="48" r="1.8" fill="#e0f2fe" style="animation-delay:0.6s"/>
+        <circle class="svg-twinkle" cx="220" cy="96" r="2.2" fill="#fef08a" style="animation-delay:1.1s"/>
+        <path d="M36 270 Q150 215 316 88" stroke="rgba(254, 240, 138, 0.25)" stroke-width="2" stroke-dasharray="6 8" stroke-linecap="round"/>
+      </svg>
       <div id="plane-note-preview" class="plane-note-preview"></div>
       <svg id="plane-svg" class="plane-svg" viewBox="0 0 120 120" fill="none" aria-hidden="true">
         <path d="M12 62L106 20 76 96 52 72 12 62z" fill="#fffef9" stroke="#5b483a" stroke-width="3.2" stroke-linejoin="round"/>
@@ -1335,7 +1293,7 @@
   </div>
 </div>
 
-<!-- 5. 自託管背景音樂與手繪懸浮控制鈕 -->
+<!-- 5. 自託管背景音樂與躍動音浪懸浮鈕 -->
 <button type="button" id="music-btn" class="music-control" onclick="toggleMusic()"
         title="播放或暫停樹洞療癒音樂" aria-label="播放或暫停樹洞療癒音樂" aria-pressed="false">
   <span id="music-icon" aria-hidden="true"></span>
@@ -1348,22 +1306,29 @@
 
 <!-- 6. 主繪本卡片 -->
 <main id="main-card" class="card" inert>
-  <!-- 四角手繪植物枝葉飾紋 -->
-  <svg class="card-flourish tl" viewBox="0 0 64 64" fill="none" aria-hidden="true">
-    <path d="M8 54C12 32 28 14 54 10" stroke="#7c9469" stroke-width="2" stroke-linecap="round"/>
-    <path d="M18 35c-7-4-9-11-5-16 6 2 9 8 5 16z" fill="#c6d9af" stroke="#7c9469" stroke-width="1.5"/>
-    <path d="M32 21c-2-7 2-12 9-13 1 6-2 11-9 13z" fill="#d9e6c7" stroke="#7c9469" stroke-width="1.5"/>
-    <path d="M27 32c6 2 11 0 13-6-6-1-11 1-13 6z" fill="#f3d6c6" stroke="#c57556" stroke-width="1.4"/>
+  <!-- 搖曳手繪四角花葉飾紋 -->
+  <svg class="card-flourish tl" viewBox="0 0 76 76" fill="none" aria-hidden="true">
+    <path d="M8 66C14 38 32 18 66 12" stroke="#7c9469" stroke-width="2" stroke-linecap="round"/>
+    <path d="M20 42c-8-4-11-12-6-18 7 2 11 9 6 18z" fill="#c6d9af" stroke="#7c9469" stroke-width="1.5"/>
+    <path d="M38 24c-2-8 2-14 10-15 1 7-2 13-10 15z" fill="#dce8cb" stroke="#7c9469" stroke-width="1.5"/>
+    <path d="M32 37c7 2 13 0 15-7-7-1-13 1-15 7z" fill="#f3d6c6" stroke="#c57556" stroke-width="1.4"/>
+    <circle cx="52" cy="18" r="3.4" fill="#fae29f" stroke="#d98c6e" stroke-width="1.2"/>
+    <circle cx="24" cy="54" r="2.5" fill="#eb9d8e"/>
   </svg>
-  <svg class="card-flourish br" viewBox="0 0 64 64" fill="none" aria-hidden="true">
-    <path d="M8 54C12 32 28 14 54 10" stroke="#7c9469" stroke-width="2" stroke-linecap="round"/>
-    <path d="M18 35c-7-4-9-11-5-16 6 2 9 8 5 16z" fill="#c6d9af" stroke="#7c9469" stroke-width="1.5"/>
-    <path d="M32 21c-2-7 2-12 9-13 1 6-2 11-9 13z" fill="#d9e6c7" stroke="#7c9469" stroke-width="1.5"/>
-    <path d="M27 32c6 2 11 0 13-6-6-1-11 1-13 6z" fill="#f3d6c6" stroke="#c57556" stroke-width="1.4"/>
+  <svg class="card-flourish br" viewBox="0 0 76 76" fill="none" aria-hidden="true">
+    <path d="M8 66C14 38 32 18 66 12" stroke="#7c9469" stroke-width="2" stroke-linecap="round"/>
+    <path d="M20 42c-8-4-11-12-6-18 7 2 11 9 6 18z" fill="#c6d9af" stroke="#7c9469" stroke-width="1.5"/>
+    <path d="M38 24c-2-8 2-14 10-15 1 7-2 13-10 15z" fill="#dce8cb" stroke="#7c9469" stroke-width="1.5"/>
+    <path d="M32 37c7 2 13 0 15-7-7-1-13 1-15 7z" fill="#f3d6c6" stroke="#c57556" stroke-width="1.4"/>
+    <circle cx="52" cy="18" r="3.4" fill="#fae29f" stroke="#d98c6e" stroke-width="1.2"/>
+    <circle cx="24" cy="54" r="2.5" fill="#eb9d8e"/>
   </svg>
 
+  <!-- 成長藤蔓進度條 -->
   <div class="progress-wrapper" aria-label="填寫進度">
-    <div class="progress-track">
+    <div class="vine-progress">
+      <div class="vine-line-bg"></div>
+      <div id="vine-line-fill" class="vine-line-fill"></div>
       <div class="dot active" id="dot-0"></div>
       <div class="dot" id="dot-1"></div>
       <div class="dot" id="dot-2"></div>
@@ -1378,9 +1343,22 @@
       <div id="time-greeting-pill" class="time-greeting-pill"></div>
     </div>
     <div class="brand-emblem-wrap">
-      <div class="brand-emblem-frame">
-        <img src="icon-192.png" alt="福科心靈樹洞心形樹標誌" class="brand-emblem">
-      </div>
+      <button type="button" id="emblem-stage" class="emblem-stage" onclick="boopTreeEmblem(event)" aria-label="輕點福科心靈樹洞徽章">
+        <svg class="emblem-wreath" viewBox="0 0 126 126" fill="none" aria-hidden="true">
+          <circle cx="63" cy="63" r="56" stroke="#a8c28e" stroke-width="1.6" stroke-dasharray="6 5"/>
+          <path d="M63 4c3 3 3 7 0 10-3-3-3-7 0-10z" fill="#a8c28e"/>
+          <path d="M122 63c-3 3-7 3-10 0 3-3 7-3 10 0z" fill="#e5a385"/>
+          <path d="M63 122c-3-3-3-7 0-10 3 3 3 7 0 10z" fill="#8fb0d4"/>
+          <path d="M4 63c3-3 7-3 10 0-3 3-7 3-10 0z" fill="#f5d178"/>
+        </svg>
+        <svg class="emblem-orbit-star" viewBox="0 0 126 126" fill="none" aria-hidden="true">
+          <circle cx="24" cy="24" r="3" fill="#f6d58a"/>
+          <circle cx="104" cy="98" r="2.6" fill="#eb9d8e"/>
+        </svg>
+        <div class="brand-emblem-frame">
+          <img src="icon-192.png" alt="福科心靈樹洞心形樹標誌" class="brand-emblem">
+        </div>
+      </button>
     </div>
     <h2 tabindex="-1" class="hd-title-inline">
       <span>福科心靈樹洞</span>
@@ -1420,10 +1398,10 @@
     </div>
   </section>
 
-  <!-- Step 1: 9款水彩手繪情緒 ＋ 27細膩子情緒抽屜 -->
+  <!-- Step 1: 9款活體手繪情緒 ＋ 27細膩子情緒抽屜 -->
   <section id="step-1" class="step">
     <h2 id="greeting-text" tabindex="-1">現在的感覺像什麼？</h2>
-    <p class="subtitle">點選最接近的繪本天氣，整個樹洞也會陪你變換風景</p>
+    <p class="subtitle">點選最接近的繪本天氣，樹洞也會陪你變換風景</p>
     <div class="emotion-grid" id="emotion-grid"></div>
 
     <div id="submood-drawer" class="submood-drawer" aria-live="polite">
@@ -1437,13 +1415,16 @@
     <button type="button" class="btn-action btn-secondary" onclick="switchStep(0)">回上一頁</button>
   </section>
 
-  <!-- Step 2: 強度、10格發光電池＆耗電標籤、情緒專屬靈感、3種釋放儀式 -->
+  <!-- Step 2: 溫度動態滑桿、10格流光電池、專屬靈感、3種釋放儀式 -->
   <section id="step-2" class="step">
     <h2 id="step2-title" class="hd-title-inline" tabindex="-1">今日氣象</h2>
     <p id="step2-submood-caption" class="subtitle" style="margin-bottom: 16px;">幫自己量一下心情溫度與體力電量</p>
 
     <div class="section-box slider-box">
-      <div id="slider-text" class="slider-readout">心情強度：5（蠻明顯的）</div>
+      <div class="slider-header-live">
+        <span id="slider-live-icon"></span>
+        <div id="slider-text" class="slider-readout">心情強度：5（蠻明顯的）</div>
+      </div>
       <input type="range" id="intensity" min="1" max="10" value="5" aria-label="心情強度 1 到 10" oninput="updateSlider(this.value)">
       <div class="slider-scale">
         <span id="slider-min-label" class="inline-row"></span>
@@ -1456,10 +1437,18 @@
         <span data-hd-icon="bolt" data-size="19"></span>
         <span>身體能量電池（體力）</span>
       </p>
-      <div class="battery-shell-wrap" aria-hidden="true">
-        <div id="battery-shell" class="battery-shell">
-          <div class="battery-cell"></div><div class="battery-cell"></div><div class="battery-cell"></div><div class="battery-cell"></div><div class="battery-cell"></div>
-          <div class="battery-cell"></div><div class="battery-cell"></div><div class="battery-cell"></div><div class="battery-cell"></div><div class="battery-cell"></div>
+      <div class="battery-shell-wrap">
+        <div id="battery-shell" class="battery-shell" role="group" aria-label="點選電池格調整電量">
+          <div class="battery-cell" onclick="setBatteryLevel(10)" title="10%"></div>
+          <div class="battery-cell" onclick="setBatteryLevel(20)" title="20%"></div>
+          <div class="battery-cell" onclick="setBatteryLevel(30)" title="30%"></div>
+          <div class="battery-cell" onclick="setBatteryLevel(40)" title="40%"></div>
+          <div class="battery-cell" onclick="setBatteryLevel(50)" title="50%"></div>
+          <div class="battery-cell" onclick="setBatteryLevel(60)" title="60%"></div>
+          <div class="battery-cell" onclick="setBatteryLevel(70)" title="70%"></div>
+          <div class="battery-cell" onclick="setBatteryLevel(80)" title="80%"></div>
+          <div class="battery-cell" onclick="setBatteryLevel(90)" title="90%"></div>
+          <div class="battery-cell" onclick="setBatteryLevel(100)" title="100%"></div>
           <div class="battery-tip"></div>
         </div>
       </div>
@@ -1491,7 +1480,6 @@
       <textarea id="small-step-note" class="small-step-textarea" maxlength="500" placeholder="也可以自己寫下任何一件讓自己舒服 1% 的小事⋯"></textarea>
     </div>
 
-    <!-- 3 模式煩惱釋放儀式盒 -->
     <div id="ritual-box" class="ritual-box mode-shredder">
       <div class="ritual-tabs" role="tablist" aria-label="選擇煩惱釋放方式">
         <button type="button" class="ritual-tab active" data-mode="shredder" onclick="setRitualMode('shredder')">
@@ -1549,7 +1537,7 @@
     </div>
   </section>
 
-  <!-- Step 4: 個人化氣象明信片、3合1急救百寶箱、30則樹洞、36張3D維他命卡 -->
+  <!-- Step 4: 航空郵戳明信片、3合1急救百寶箱、30樹洞、36燙金3D維他命 -->
   <section id="step-4" class="step">
     <div id="sync-retry-banner" class="sync-retry-banner" role="alert">
       <span>目前網路不太穩定，剛才的心情紀錄尚未傳送到輔導室，連網後請點右側重試。</span>
@@ -1566,7 +1554,7 @@
       </p>
       <div class="toolkit-tabs" role="tablist" aria-label="選擇放鬆工具">
         <button type="button" class="toolkit-tab active" data-pane="breath" onclick="switchToolkit('breath')">
-          <span data-hd-icon="leaf" data-size="15"></span><span>4-4-6 呼吸</span>
+          <span data-hd-icon="leaf" data-size="15"></span><span>4-4-6 蓮花呼吸</span>
         </button>
         <button type="button" class="toolkit-tab" data-pane="ground" onclick="switchToolkit('ground')">
           <span data-hd-icon="compass" data-size="15"></span><span>5-4-3-2-1 著地</span>
@@ -1576,42 +1564,58 @@
         </button>
       </div>
 
-      <!-- 工具 1：4-4-6 蓮花進度環深呼吸 -->
+      <!-- 工具 1：12瓣水彩蓮花 4-4-6 呼吸曼陀羅 -->
       <div id="pane-breath" class="toolkit-pane active">
         <div class="breath-ring-stage">
-          <svg class="breath-svg-ring" viewBox="0 0 152 152" aria-hidden="true">
-            <circle cx="76" cy="76" r="66" fill="none" stroke="rgba(108, 141, 181, 0.16)" stroke-width="5"/>
-            <circle id="breath-progress-arc" class="breath-progress-arc" cx="76" cy="76" r="66" fill="none" stroke="#7c9469" stroke-width="5" stroke-linecap="round" stroke-dasharray="414.7" stroke-dashoffset="414.7"/>
+          <svg class="breath-svg-ring" viewBox="0 0 174 174" aria-hidden="true">
+            <circle cx="87" cy="87" r="78" fill="none" stroke="rgba(108, 141, 181, 0.16)" stroke-width="5"/>
+            <circle id="breath-progress-arc" class="breath-progress-arc" cx="87" cy="87" r="78" fill="none" stroke="#7c9469" stroke-width="5" stroke-linecap="round" stroke-dasharray="490.1" stroke-dashoffset="490.1"/>
           </svg>
-          <div id="breath-halo" class="breath-halo" aria-hidden="true"></div>
+          <svg id="lotus-svg" class="lotus-svg" viewBox="0 0 174 174" fill="none" aria-hidden="true">
+            <g transform="translate(87,87)">
+              <ellipse rx="16" ry="66" fill="rgba(168,194,142,0.38)" stroke="rgba(124,148,105,0.42)" stroke-width="1.2" transform="rotate(0)"/>
+              <ellipse rx="16" ry="66" fill="rgba(168,194,142,0.38)" stroke="rgba(124,148,105,0.42)" stroke-width="1.2" transform="rotate(30)"/>
+              <ellipse rx="16" ry="66" fill="rgba(168,194,142,0.38)" stroke="rgba(124,148,105,0.42)" stroke-width="1.2" transform="rotate(60)"/>
+              <ellipse rx="16" ry="66" fill="rgba(168,194,142,0.38)" stroke="rgba(124,148,105,0.42)" stroke-width="1.2" transform="rotate(90)"/>
+              <ellipse rx="16" ry="66" fill="rgba(168,194,142,0.38)" stroke="rgba(124,148,105,0.42)" stroke-width="1.2" transform="rotate(120)"/>
+              <ellipse rx="16" ry="66" fill="rgba(168,194,142,0.38)" stroke="rgba(124,148,105,0.42)" stroke-width="1.2" transform="rotate(150)"/>
+              <ellipse rx="13" ry="54" fill="rgba(168,196,227,0.44)" stroke="rgba(108,141,181,0.36)" stroke-width="1.1" transform="rotate(15)"/>
+              <ellipse rx="13" ry="54" fill="rgba(168,196,227,0.44)" stroke="rgba(108,141,181,0.36)" stroke-width="1.1" transform="rotate(45)"/>
+              <ellipse rx="13" ry="54" fill="rgba(168,196,227,0.44)" stroke="rgba(108,141,181,0.36)" stroke-width="1.1" transform="rotate(75)"/>
+              <ellipse rx="13" ry="54" fill="rgba(168,196,227,0.44)" stroke="rgba(108,141,181,0.36)" stroke-width="1.1" transform="rotate(105)"/>
+              <ellipse rx="13" ry="54" fill="rgba(168,196,227,0.44)" stroke="rgba(108,141,181,0.36)" stroke-width="1.1" transform="rotate(135)"/>
+              <ellipse rx="13" ry="54" fill="rgba(168,196,227,0.44)" stroke="rgba(108,141,181,0.36)" stroke-width="1.1" transform="rotate(165)"/>
+            </g>
+          </svg>
           <div id="breath-circle" class="breath-circle">
             <span id="breath-phase">準備</span>
             <span id="breath-sec" class="breath-sec"></span>
           </div>
         </div>
         <div id="breath-cue" class="breath-cue">吸氣 4 秒 → 停留 4 秒 → 吐氣 6 秒</div>
-        <div id="breath-meta" class="breath-meta">已完成 0 輪深呼吸・可搭配柔美頌缽提示音</div>
+        <div id="breath-meta" class="breath-meta">已完成 0 輪深呼吸・跟著蓮花瓣慢慢綻放與收合</div>
         <div class="breath-controls">
           <button type="button" id="btn-breath-toggle" class="btn-mini-ghost" style="padding: 7px 16px; font-size: 0.85rem;" onclick="toggleBreathing()">開始放鬆呼吸</button>
           <button type="button" id="btn-bowl-toggle" class="btn-mini-ghost" onclick="toggleBowlChime()">頌缽柔音：開</button>
         </div>
       </div>
 
-      <!-- 工具 2：5-4-3-2-1 互動感官著地 -->
+      <!-- 工具 2：5-4-3-2-1 感官著地 -->
       <div id="pane-ground" class="toolkit-pane">
         <p class="bubble-hint">焦慮或腦袋太滿時，跟著依序點選完成這 5 個感官小任務：</p>
+        <div class="ground-progress-bar"><div id="ground-progress-fill" class="ground-progress-fill"></div></div>
         <div id="ground-list" class="ground-list"></div>
       </div>
 
       <!-- 工具 3：五聲音階療癒泡泡墊 -->
       <div id="pane-bubbles" class="toolkit-pane">
-        <p class="bubble-hint">輕點泡泡釋放壓力，每顆都會響起溫柔的五聲音階木琴聲</p>
+        <p class="bubble-hint">輕點泡泡濺出微光並響起五聲音階木琴音</p>
         <div id="bubble-tray" class="bubble-tray"></div>
         <button type="button" class="btn-mini-ghost" onclick="resetBubbles()">把泡泡全部吹回來 ↻</button>
       </div>
     </div>
 
-    <!-- 神秘樹洞（30 則情緒共鳴悄悄話） -->
+    <!-- 神秘樹洞 -->
     <div class="tree-hole-box">
       <div class="tree-hole-top">
         <b class="inline-row" style="color: var(--primary-hover);">
@@ -1623,21 +1627,21 @@
       <p id="tree-hole-msg" class="tree-hole-msg"></p>
       <div class="tree-hole-actions">
         <span id="peer-mood-badge" style="font-size: 0.76rem; color: var(--text-light);">為你的心情精選共鳴</span>
-        <button type="button" id="btn-glow-react" class="btn-mini-ghost btn-glow-react" onclick="sendPeerGlow()">
+        <button type="button" id="btn-glow-react" class="btn-mini-ghost btn-glow-react" onclick="sendPeerGlow(event)">
           <span data-hd-icon="sparkle" data-size="14"></span>
           <span id="glow-label">我也懂・送出微光</span>
         </button>
       </div>
     </div>
 
-    <!-- 36 張 4 主題手繪 3D 心靈維他命卡 -->
+    <!-- 36 張燙金流光 3D 心靈維他命卡 -->
     <div class="vitamin-wrap">
       <button type="button" id="vitamin-section" class="vitamin-card" onclick="drawVitamin()" aria-label="抽取今日心靈維他命">
         <div class="vitamin-inner">
           <div class="vitamin-face vitamin-front">
-            <span data-hd-icon="capsule" data-size="50"></span>
+            <span data-hd-icon="capsule" data-size="52"></span>
             <b style="color: var(--amber-text); margin-top: 8px; font-size: 1.02rem;">點我抽取今日「心靈維他命」</b>
-            <span class="vitamin-tag">36 張手繪繪本語錄・輕點翻開專屬卡片</span>
+            <span class="vitamin-tag">36 張手繪繪本語錄・輕點翻開燙金專屬卡片</span>
           </div>
           <div id="vitamin-back" class="vitamin-face vitamin-back">
             <div id="vitamin-art" class="vitamin-art"></div>
@@ -1701,14 +1705,16 @@
 
 <script>
 /* =========================================================
-   一、手繪繪本 SVG 圖示庫 v3.0（多層水彩填色＋暖棕手繪線條，0 系統 Emoji）
+   一、手繪活體 SVG 圖示庫 v4.0（內建獨立微動態＋多層水彩線稿）
    ========================================================= */
 const HAND_ICONS = {
   // === 通用手繪圖示（24x24） ===
   sprout: `
-    <path d="M12 21c-.2-4.2.1-8 0-11" stroke="#6e5543" stroke-width="2" stroke-linecap="round"/>
-    <path d="M12 11c0-4.4 3.4-7.2 7.4-6.8-.2 4.3-3.1 7.2-7.4 6.8z" fill="#a8c28e" stroke="#5b483a" stroke-width="1.75" stroke-linejoin="round"/>
-    <path d="M12 14c-.4-3.8-3.4-6.3-7.2-6 .2 4 3 6.5 7.2 6z" fill="#c6d9af" stroke="#5b483a" stroke-width="1.75" stroke-linejoin="round"/>
+    <g class="svg-sway">
+      <path d="M12 21c-.2-4.2.1-8 0-11" stroke="#6e5543" stroke-width="2" stroke-linecap="round"/>
+      <path d="M12 11c0-4.4 3.4-7.2 7.4-6.8-.2 4.3-3.1 7.2-7.4 6.8z" fill="#a8c28e" stroke="#5b483a" stroke-width="1.75" stroke-linejoin="round"/>
+      <path d="M12 14c-.4-3.8-3.4-6.3-7.2-6 .2 4 3 6.5 7.2 6z" fill="#c6d9af" stroke="#5b483a" stroke-width="1.75" stroke-linejoin="round"/>
+    </g>
     <path d="M8.5 21c2.2-.7 4.8-.7 7 0" stroke="#8a725e" stroke-width="1.6" stroke-linecap="round"/>`,
   leaf: `
     <path d="M5 19c2-6 7.5-11.5 14.5-13.5-1 7.5-5.8 13-14.5 13.5z" fill="#b7cea0" stroke="#5b483a" stroke-width="1.75" stroke-linejoin="round"/>
@@ -1734,7 +1740,7 @@ const HAND_ICONS = {
     <path d="M13.5 10h4.5M13.5 13.5h3.5" stroke="#6c8db5" stroke-width="1.8" stroke-linecap="round"/>`,
   robot: `
     <path d="M12 3.5v2.5" stroke="#5b483a" stroke-width="1.8" stroke-linecap="round"/>
-    <circle cx="12" cy="3" r="1.3" fill="#e5a385" stroke="#5b483a" stroke-width="1.3"/>
+    <circle class="svg-pulse" cx="12" cy="3" r="1.4" fill="#e5a385" stroke="#5b483a" stroke-width="1.3"/>
     <rect x="4.5" y="6.2" width="15" height="12.6" rx="4.5" fill="#f5e6dc" stroke="#5b483a" stroke-width="1.8"/>
     <circle cx="9.2" cy="11.6" r="1.25" fill="#5b483a"/>
     <circle cx="14.8" cy="11.6" r="1.25" fill="#5b483a"/>
@@ -1745,7 +1751,7 @@ const HAND_ICONS = {
   heartLight: `
     <path d="M12 19.6C7 16.2 3.8 13.2 3.8 9.4 3.8 6.8 5.8 5 8.2 5c1.6 0 3 .9 3.8 2.2C12.8 5.9 14.2 5 15.8 5c2.4 0 4.4 1.8 4.4 4.4 0 3.8-3.2 6.8-8.2 10.2z" fill="rgba(255,255,255,0.28)" stroke="#ffffff" stroke-width="1.9" stroke-linejoin="round"/>`,
   warmHeart: `
-    <path d="M12 20C6.8 16.4 3.6 13.3 3.6 9.3 3.6 6.6 5.7 4.7 8.2 4.7c1.6 0 3 .9 3.8 2.3.8-1.4 2.2-2.3 3.8-2.3 2.5 0 4.6 1.9 4.6 4.6 0 4-3.2 7.1-8.4 10.7z" fill="#f6d58a" stroke="#5b483a" stroke-width="1.8" stroke-linejoin="round"/>
+    <path class="svg-pulse" d="M12 20C6.8 16.4 3.6 13.3 3.6 9.3 3.6 6.6 5.7 4.7 8.2 4.7c1.6 0 3 .9 3.8 2.3.8-1.4 2.2-2.3 3.8-2.3 2.5 0 4.6 1.9 4.6 4.6 0 4-3.2 7.1-8.4 10.7z" fill="#f6d58a" stroke="#5b483a" stroke-width="1.8" stroke-linejoin="round"/>
     <path d="M8.5 8.6c.4-.8 1.2-1.2 2-1.1" stroke="#ffffff" stroke-width="1.6" stroke-linecap="round"/>`,
   chat: `
     <path d="M4.5 11.2c0-3.7 3.4-6.4 7.5-6.4s7.5 2.7 7.5 6.4-3.4 6.4-7.5 6.4c-1.1 0-2.1-.2-3.1-.5L5 19l.9-3.1c-.9-1.2-1.4-2.8-1.4-4.7z" fill="#eaf1f8" stroke="#5b483a" stroke-width="1.8" stroke-linejoin="round"/>
@@ -1760,8 +1766,10 @@ const HAND_ICONS = {
   bolt: `
     <path d="M13.4 3L6.2 13h5.2l-1.2 8 7.6-10.4h-5.3L13.4 3z" fill="#f6d58a" stroke="#5b483a" stroke-width="1.8" stroke-linejoin="round"/>`,
   sun: `
-    <circle cx="12" cy="12" r="4.6" fill="#f6d58a" stroke="#5b483a" stroke-width="1.8"/>
-    <path d="M12 3.2v2M12 18.8v2M3.2 12h2M18.8 12h2M5.8 5.8l1.4 1.4M16.8 16.8l1.4 1.4M18.2 5.8l-1.4 1.4M7.2 16.8l-1.4 1.4" stroke="#d98c6e" stroke-width="1.8" stroke-linecap="round"/>`,
+    <g class="svg-spin-slow">
+      <path d="M12 3.2v2M12 18.8v2M3.2 12h2M18.8 12h2M5.8 5.8l1.4 1.4M16.8 16.8l1.4 1.4M18.2 5.8l-1.4 1.4M7.2 16.8l-1.4 1.4" stroke="#d98c6e" stroke-width="1.8" stroke-linecap="round"/>
+    </g>
+    <circle cx="12" cy="12" r="4.6" fill="#f6d58a" stroke="#5b483a" stroke-width="1.8"/>`,
   cloud: `
     <path d="M7.2 17.5h10.2c2.1 0 3.6-1.5 3.6-3.4 0-1.8-1.4-3.3-3.2-3.4-.6-2.5-2.8-4.2-5.4-4.2-2.9 0-5.2 2.1-5.6 4.9-1.8.3-3.1 1.7-3.1 3.4 0 1.6 1.4 2.7 3.5 2.7z" fill="#dce8f5" stroke="#5b483a" stroke-width="1.8" stroke-linejoin="round"/>`,
   bulb: `
@@ -1775,7 +1783,7 @@ const HAND_ICONS = {
     <path d="M3 13.5h14c1.7 0 3 1.1 3 2.5s-1.2 2.5-2.7 2.5c-1.2 0-2-.6-2.3-1.4" fill="none" stroke="#7c9469" stroke-width="1.9" stroke-linecap="round"/>
     <path d="M5.5 17.5h6" fill="none" stroke="#5b483a" stroke-width="1.7" stroke-linecap="round"/>`,
   moon: `
-    <path d="M18.6 14.8A7.2 7.2 0 0 1 9.2 5.4a7.4 7.4 0 1 0 9.4 9.4z" fill="#f7e1a0" stroke="#5b483a" stroke-width="1.8" stroke-linejoin="round"/>`,
+    <path class="svg-bob" d="M18.6 14.8A7.2 7.2 0 0 1 9.2 5.4a7.4 7.4 0 1 0 9.4 9.4z" fill="#f7e1a0" stroke="#5b483a" stroke-width="1.8" stroke-linejoin="round"/>`,
   shredder: `
     <path d="M7.5 3.8h9v5.4h-9z" fill="#fffdf9" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/>
     <rect x="4" y="9" width="16" height="6.8" rx="2.2" fill="currentColor" fill-opacity="0.22" stroke="currentColor" stroke-width="1.7"/>
@@ -1795,10 +1803,10 @@ const HAND_ICONS = {
   planeLight: `
     <path d="M3.5 11.8L20.5 4.5l-5 15-4.3-4.6-7.7-3.1z" fill="rgba(255,255,255,0.2)" stroke="#ffffff" stroke-width="1.8" stroke-linejoin="round"/>`,
   sparkle: `
-    <path d="M12 3.2c.6 4.4 2.4 6.2 6.8 6.8-4.4.6-6.2 2.4-6.8 6.8-.6-4.4-2.4-6.2-6.8-6.8 4.4-.6 6.2-2.4 6.8-6.8z" fill="#f6d58a" stroke="#5b483a" stroke-width="1.6" stroke-linejoin="round"/>
+    <path class="svg-twinkle" d="M12 3.2c.6 4.4 2.4 6.2 6.8 6.8-4.4.6-6.2 2.4-6.8 6.8-.6-4.4-2.4-6.2-6.8-6.8 4.4-.6 6.2-2.4 6.8-6.8z" fill="#f6d58a" stroke="#5b483a" stroke-width="1.6" stroke-linejoin="round"/>
     <path d="M18.6 15.6c.2 1.4.8 2 2.2 2.2-1.4.2-2 .8-2.2 2.2-.2-1.4-.8-2-2.2-2.2 1.4-.2 2-.8 2.2-2.2z" fill="#e5a385"/>`,
   capsule: `
-    <g transform="rotate(-32 12 12)">
+    <g class="svg-bob" transform="rotate(-28 12 12)">
       <rect x="4.2" y="7.8" width="15.6" height="8.4" rx="4.2" fill="#fffdf6" stroke="#5b483a" stroke-width="1.6"/>
       <path d="M12 7.8h3.6a4.2 4.2 0 0 1 0 8.4H12V7.8z" fill="#f5d178" stroke="#5b483a" stroke-width="1.6"/>
       <path d="M7.2 10.6h2.6" stroke="#e5a385" stroke-width="1.5" stroke-linecap="round"/>
@@ -1810,7 +1818,7 @@ const HAND_ICONS = {
     <path d="M12 7.2c-1.2-2.6-4.3-2.5-4.3-.6 0 1.4 2.2 1.2 4.3.6zm0 0c1.2-2.6 4.3-2.5 4.3-.6 0 1.4-2.2 1.2-4.3.6z" fill="#e8b29b" stroke="#5b483a" stroke-width="1.5" stroke-linejoin="round"/>`,
   compass: `
     <circle cx="12" cy="12" r="8.5" fill="currentColor" fill-opacity="0.12" stroke="currentColor" stroke-width="1.8"/>
-    <path d="M15.4 8.6l-2.1 5.1-4.7 1.7 2.1-5.1 4.7-1.7z" fill="#e5a385" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/>`,
+    <path class="svg-bob" d="M15.4 8.6l-2.1 5.1-4.7 1.7 2.1-5.1 4.7-1.7z" fill="#e5a385" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/>`,
   bubble: `
     <circle cx="10.5" cy="12.5" r="5.8" fill="currentColor" fill-opacity="0.16" stroke="currentColor" stroke-width="1.7"/>
     <circle cx="17.8" cy="7.2" r="2.7" fill="currentColor" fill-opacity="0.16" stroke="currentColor" stroke-width="1.5"/>
@@ -1818,9 +1826,9 @@ const HAND_ICONS = {
   phone: `
     <path d="M6.8 4.4l2.7 2.8c.5.5.5 1.3 0 1.8l-1.3 1.4a11.2 11.2 0 0 0 5.4 5.4l1.4-1.3c.5-.5 1.3-.5 1.8 0l2.8 2.7c.5.5.5 1.4-.1 1.9-1.2 1.1-3 1.4-4.7.7-4.4-1.8-8.8-6.2-10.6-10.6-.7-1.7-.4-3.5.7-4.7.5-.6 1.4-.6 1.9-.1z" fill="currentColor" fill-opacity="0.16" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/>`,
   musicOn: `
-    <path d="M9.5 17.5V7.2l9-2v10.1" fill="none" stroke="#556b45" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-    <circle cx="7.4" cy="17.8" r="2.3" fill="#a8c28e" stroke="#5b483a" stroke-width="1.7"/>
-    <circle cx="16.4" cy="15.8" r="2.3" fill="#a8c28e" stroke="#5b483a" stroke-width="1.7"/>`,
+    <rect class="eq-bar" x="4.5" y="11" width="2.6" height="8" rx="1.3" fill="#7c9469"/>
+    <rect class="eq-bar b2" x="10.7" y="6" width="2.6" height="13" rx="1.3" fill="#6c8db5"/>
+    <rect class="eq-bar b3" x="16.9" y="9" width="2.6" height="10" rx="1.3" fill="#d98c6e"/>`,
   musicOff: `
     <path d="M9.5 17.5V7.2l8.5-1.9v8.8" fill="none" stroke="#8b95a5" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
     <circle cx="7.4" cy="17.8" r="2.2" fill="#e2e8f0" stroke="#718096" stroke-width="1.6"/>
@@ -1828,117 +1836,133 @@ const HAND_ICONS = {
 
   // === 彈窗主角大圖（64x64） ===
   sparkleHero: `
-    <circle cx="32" cy="32" r="27" fill="#eef4ea"/>
-    <circle cx="32" cy="32" r="22" stroke="#c6d9af" stroke-width="1.5" stroke-dasharray="4 4"/>
-    <path d="M32 11c1.8 11.2 6.8 16.2 18 18-11.2 1.8-16.2 6.8-18 18-1.8-11.2-6.8-16.2-18-18 11.2-1.8 16.2-6.8 18-18z" fill="#f7da88" stroke="#5b483a" stroke-width="2.3" stroke-linejoin="round"/>
-    <path d="M48 41c.6 3.5 2 4.9 5.5 5.5-3.5.6-4.9 2-5.5 5.5-.6-3.5-2-4.9-5.5-5.5 3.5-.6 4.9-2 5.5-5.5z" fill="#e5a385" stroke="#5b483a" stroke-width="1.6" stroke-linejoin="round"/>
-    <circle cx="16" cy="17" r="2.8" fill="#a8c28e"/>`,
+    <circle cx="32" cy="32" r="28" fill="#eef4ea"/>
+    <circle class="svg-spin-slow" cx="32" cy="32" r="23" stroke="#a8c28e" stroke-width="1.6" stroke-dasharray="5 4"/>
+    <path class="svg-pulse" d="M32 10c1.9 11.8 7.2 17.1 19 19-11.8 1.9-17.1 7.2-19 19-1.9-11.8-7.2-17.1-19-19 11.8-1.9 17.1-7.2 19-19z" fill="#f7da88" stroke="#5b483a" stroke-width="2.3" stroke-linejoin="round"/>
+    <path class="svg-twinkle" d="M49 41c.6 3.5 2 4.9 5.5 5.5-3.5.6-4.9 2-5.5 5.5-.6-3.5-2-4.9-5.5-5.5 3.5-.6 4.9-2 5.5-5.5z" fill="#e5a385" stroke="#5b483a" stroke-width="1.5" stroke-linejoin="round"/>
+    <circle cx="16" cy="16" r="2.8" fill="#a8c28e"/>`,
   loveLetterHero: `
-    <circle cx="32" cy="32" r="27" fill="#fdf2ec"/>
-    <rect x="11" y="19" width="42" height="27" rx="5" fill="#fffdf9" stroke="#5b483a" stroke-width="2.3" stroke-linejoin="round"/>
-    <path d="M13 21.5L32 35l19-13.5" fill="none" stroke="#5b483a" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
-    <path d="M32 39.2c-3.4-2.5-5.6-4.5-5.6-7 0-1.8 1.3-3 3-3 1.1 0 2 .6 2.6 1.5.6-.9 1.5-1.5 2.6-1.5 1.7 0 3 1.2 3 3 0 2.5-2.2 4.5-5.6 7z" fill="#e59887" stroke="#5b483a" stroke-width="1.8" stroke-linejoin="round"/>`,
+    <circle cx="32" cy="32" r="28" fill="#fdf2ec"/>
+    <g class="svg-bob">
+      <rect x="11" y="19" width="42" height="27" rx="5" fill="#fffdf9" stroke="#5b483a" stroke-width="2.3" stroke-linejoin="round"/>
+      <path d="M13 21.5L32 35l19-13.5" fill="none" stroke="#5b483a" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+      <path class="svg-pulse" d="M32 39.2c-3.4-2.5-5.6-4.5-5.6-7 0-1.8 1.3-3 3-3 1.1 0 2 .6 2.6 1.5.6-.9 1.5-1.5 2.6-1.5 1.7 0 3 1.2 3 3 0 2.5-2.2 4.5-5.6 7z" fill="#e59887" stroke="#5b483a" stroke-width="1.8" stroke-linejoin="round"/>
+    </g>`,
 
-  // === 九款多層水彩繪本風情緒角色（64x64 viewBox） ===
+  // === 九款「會呼吸、會眨動」的水彩繪本情緒角色（64x64） ===
   mood_happy: `
-    <circle cx="32" cy="34" r="24" fill="#fef3c7" opacity="0.85"/>
-    <path d="M32 6v5M51 14l-3.5 3.5M13 14l3.5 3.5M56 32h-4M8 32h4" stroke="#e5a385" stroke-width="2.3" stroke-linecap="round"/>
+    <circle cx="32" cy="34" r="25" fill="#fef3c7" opacity="0.88"/>
+    <g class="svg-spin-slow">
+      <path d="M32 4v4.5M53 13l-3.2 3.2M11 13l3.2 3.2M58 34h-4.5M6 34h4.5M51 52l-3-3M13 52l3-3" stroke="#e5a385" stroke-width="2.2" stroke-linecap="round"/>
+    </g>
     <circle cx="32" cy="34" r="19" fill="#fde69a" stroke="#5b483a" stroke-width="2.4"/>
-    <path d="M18 42c4 7 24 7 28 0" fill="#f7cf73" opacity="0.5"/>
-    <ellipse cx="21" cy="37" rx="3.8" ry="2.6" fill="#f29f88" opacity="0.68"/>
-    <ellipse cx="43" cy="37" rx="3.8" ry="2.6" fill="#f29f88" opacity="0.68"/>
+    <path d="M18 42c4 7 24 7 28 0" fill="#f7cf73" opacity="0.52"/>
+    <ellipse cx="20.5" cy="37" rx="4" ry="2.7" fill="#f29f88" opacity="0.72"/>
+    <ellipse cx="43.5" cy="37" rx="4" ry="2.7" fill="#f29f88" opacity="0.72"/>
     <path d="M21 31c1.6-3.2 4.8-3.2 6.4 0M36.6 31c1.6-3.2 4.8-3.2 6.4 0" fill="none" stroke="#5b483a" stroke-width="2.5" stroke-linecap="round"/>
-    <path d="M23.5 38.5c2.2 5.4 14.8 5.4 17 0" fill="#fffdf9" stroke="#5b483a" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>
-    <path d="M51 11l1.4 3 3 1.4-3 1.4-1.4 3-1.4-3-3-1.4 3-1.4z" fill="#d98c6e"/>`,
+    <path d="M23.5 38.5c2.2 5.6 14.8 5.6 17 0" fill="#fffdf9" stroke="#5b483a" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>
+    <path class="svg-twinkle" d="M52 10l1.5 3.2 3.2 1.5-3.2 1.5-1.5 3.2-1.5-3.2-3.2-1.5 3.2-1.5z" fill="#d98c6e"/>`,
   mood_calm: `
-    <circle cx="32" cy="34" r="24" fill="#e1f3e8" opacity="0.85"/>
+    <circle cx="32" cy="34" r="25" fill="#e1f3e8" opacity="0.88"/>
     <circle cx="32" cy="34" r="19" fill="#d4eedd" stroke="#5b483a" stroke-width="2.4"/>
-    <ellipse cx="21" cy="37.2" rx="3.5" ry="2.3" fill="#e8b4a6" opacity="0.58"/>
-    <ellipse cx="43" cy="37.2" rx="3.5" ry="2.3" fill="#e8b4a6" opacity="0.58"/>
+    <ellipse cx="21" cy="37.2" rx="3.6" ry="2.4" fill="#e8b4a6" opacity="0.6"/>
+    <ellipse cx="43" cy="37.2" rx="3.6" ry="2.4" fill="#e8b4a6" opacity="0.6"/>
     <path d="M21.2 31.8c1.7 2.2 4.5 2.2 6.2 0M36.6 31.8c1.7 2.2 4.5 2.2 6.2 0" fill="none" stroke="#5b483a" stroke-width="2.4" stroke-linecap="round"/>
     <path d="M26.5 40.2c2.8 2.2 8.2 2.2 11 0" fill="none" stroke="#5b483a" stroke-width="2.3" stroke-linecap="round"/>
-    <path d="M40 13c4-2.8 9.2-2.2 11.4 1.2M46 18c2.6-1.4 5.5-.8 6.8 1.2" fill="none" stroke="#7c9469" stroke-width="2.1" stroke-linecap="round"/>
-    <path d="M12 16c2-3.5 5.8-5.2 9.4-4.2-1 3.8-4.2 6-9.4 4.2z" fill="#a8c28e" stroke="#5b483a" stroke-width="1.5"/>`,
+    <g class="svg-bob">
+      <path d="M40 13c4-2.8 9.2-2.2 11.4 1.2M46 18c2.6-1.4 5.5-.8 6.8 1.2" fill="none" stroke="#7c9469" stroke-width="2.1" stroke-linecap="round"/>
+      <path d="M11 16c2.2-3.8 6.2-5.4 10-4.2-1 4-4.5 6.4-10 4.2z" fill="#a8c28e" stroke="#5b483a" stroke-width="1.5"/>
+    </g>`,
   mood_warm: `
-    <circle cx="32" cy="34" r="24" fill="#fde7e3" opacity="0.85"/>
+    <circle cx="32" cy="34" r="25" fill="#fde7e3" opacity="0.88"/>
     <circle cx="32" cy="34" r="19" fill="#fbd7d1" stroke="#5b483a" stroke-width="2.4"/>
-    <ellipse cx="21" cy="36.8" rx="4.2" ry="2.8" fill="#e99588" opacity="0.62"/>
-    <ellipse cx="43" cy="36.8" rx="4.2" ry="2.8" fill="#e99588" opacity="0.62"/>
+    <ellipse cx="21" cy="36.8" rx="4.3" ry="2.8" fill="#e99588" opacity="0.66"/>
+    <ellipse cx="43" cy="36.8" rx="4.3" ry="2.8" fill="#e99588" opacity="0.66"/>
     <path d="M21.5 31.5c1.5-2.5 4.4-2.5 5.9 0M36.6 31.5c1.5-2.5 4.4-2.5 5.9 0" fill="none" stroke="#5b483a" stroke-width="2.4" stroke-linecap="round"/>
     <path d="M25.5 39.2c3 3.2 10 3.2 13 0" fill="none" stroke="#5b483a" stroke-width="2.3" stroke-linecap="round"/>
-    <path d="M51 19c-2.5-1.8-4.2-3.4-4.2-5.4 0-1.4 1.1-2.4 2.4-2.4.9 0 1.5.4 1.8 1.1.3-.7 1-1.1 1.8-1.1 1.3 0 2.4 1 2.4 2.4 0 2-1.7 3.6-4.2 5.4z" fill="#e07b70" stroke="#5b483a" stroke-width="1.5"/>
-    <path d="M14 17c-1.5-1.1-2.5-2.1-2.5-3.3 0-.9.7-1.5 1.5-1.5.5 0 .9.3 1 .7.2-.4.6-.7 1.1-.7.8 0 1.4.6 1.4 1.5 0 1.2-1 2.2-2.5 3.3z" fill="#f2a696" stroke="#5b483a" stroke-width="1.2"/>`,
+    <path class="svg-heart-rise" d="M51 19c-2.5-1.8-4.2-3.4-4.2-5.4 0-1.4 1.1-2.4 2.4-2.4.9 0 1.5.4 1.8 1.1.3-.7 1-1.1 1.8-1.1 1.3 0 2.4 1 2.4 2.4 0 2-1.7 3.6-4.2 5.4z" fill="#e07b70" stroke="#5b483a" stroke-width="1.5"/>
+    <path class="svg-heart-rise" style="animation-delay:0.8s" d="M14 17c-1.5-1.1-2.5-2.1-2.5-3.3 0-.9.7-1.5 1.5-1.5.5 0 .9.3 1 .7.2-.4.6-.7 1.1-.7.8 0 1.4.6 1.4 1.5 0 1.2-1 2.2-2.5 3.3z" fill="#f2a696" stroke="#5b483a" stroke-width="1.2"/>`,
   mood_tired: `
-    <circle cx="32" cy="34" r="24" fill="#e6ecf2" opacity="0.85"/>
+    <circle cx="32" cy="34" r="25" fill="#e6ecf2" opacity="0.88"/>
     <circle cx="32" cy="34" r="19" fill="#dce3ec" stroke="#5b483a" stroke-width="2.4"/>
     <path d="M19.8 28.5l6.4 2.2M44.2 28.5l-6.4 2.2" stroke="#5b483a" stroke-width="2.2" stroke-linecap="round"/>
     <path d="M20.8 34.4h6M37.2 34.4h6" stroke="#5b483a" stroke-width="2.4" stroke-linecap="round"/>
     <path d="M26.5 43c2.4-2 8.6-2 11 0" fill="none" stroke="#5b483a" stroke-width="2.2" stroke-linecap="round"/>
-    <path d="M48 16.5A5.6 5.6 0 0 1 40.8 9.2a5.8 5.8 0 1 0 7.2 7.3z" fill="#f7e1a0" stroke="#5b483a" stroke-width="1.6"/>
+    <path class="svg-bob" d="M49 16.5A5.6 5.6 0 0 1 41.8 9.2a5.8 5.8 0 1 0 7.2 7.3z" fill="#f7e1a0" stroke="#5b483a" stroke-width="1.6"/>
+    <path class="svg-steam-rise" d="M10 17h5l-5 5h5" fill="none" stroke="#7c98b6" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
     <path d="M47 39c3 0 5 1.4 5 3.2 0 1.7-1.6 2.8-3.5 2.8" fill="none" stroke="#89a1ba" stroke-width="2" stroke-linecap="round"/>`,
   mood_confused: `
-    <circle cx="32" cy="34" r="24" fill="#eee8f7" opacity="0.85"/>
+    <circle cx="32" cy="34" r="25" fill="#eee8f7" opacity="0.88"/>
     <circle cx="32" cy="34" r="19" fill="#e3daf2" stroke="#5b483a" stroke-width="2.4"/>
-    <path d="M23.5 32c0-1.6 1.5-2.7 2.9-2.2 1.5.5 1.6 2.5.4 3.5-1.5 1.1-3.9.5-4.3-1.4-.5-2.3 1.4-4.4 3.8-4.3" fill="none" stroke="#5b483a" stroke-width="2.1" stroke-linecap="round"/>
-    <path d="M39.5 32c0-1.6 1.5-2.7 2.9-2.2 1.5.5 1.6 2.5.4 3.5-1.5 1.1-3.9.5-4.3-1.4-.5-2.3 1.4-4.4 3.8-4.3" fill="none" stroke="#5b483a" stroke-width="2.1" stroke-linecap="round"/>
+    <path class="svg-spin-med" d="M23.5 32c0-1.6 1.5-2.7 2.9-2.2 1.5.5 1.6 2.5.4 3.5-1.5 1.1-3.9.5-4.3-1.4-.5-2.3 1.4-4.4 3.8-4.3" fill="none" stroke="#5b483a" stroke-width="2.1" stroke-linecap="round"/>
+    <path class="svg-spin-med" d="M39.5 32c0-1.6 1.5-2.7 2.9-2.2 1.5.5 1.6 2.5.4 3.5-1.5 1.1-3.9.5-4.3-1.4-.5-2.3 1.4-4.4 3.8-4.3" fill="none" stroke="#5b483a" stroke-width="2.1" stroke-linecap="round"/>
     <path d="M24.5 42.5c1.7-1.5 3.4 1.5 5 0s3.4 1.5 5 0 2.8 1.3 4.2.2" fill="none" stroke="#5b483a" stroke-width="2.2" stroke-linecap="round"/>
-    <path d="M49 11c2.4-1.6 5.2-.2 5 2.2-.2 1.8-2.2 2.4-2.5 4.2" fill="none" stroke="#8573b3" stroke-width="2.2" stroke-linecap="round"/>
-    <circle cx="51.4" cy="20.6" r="1.3" fill="#8573b3"/>`,
+    <g class="svg-bob">
+      <path d="M49 11c2.4-1.6 5.2-.2 5 2.2-.2 1.8-2.2 2.4-2.5 4.2" fill="none" stroke="#8573b3" stroke-width="2.2" stroke-linecap="round"/>
+      <circle cx="51.4" cy="20.6" r="1.3" fill="#8573b3"/>
+    </g>`,
   mood_anxious: `
-    <circle cx="32" cy="34" r="24" fill="#e0eee9" opacity="0.85"/>
+    <circle cx="32" cy="34" r="25" fill="#e0eee9" opacity="0.88"/>
     <circle cx="32" cy="34" r="19" fill="#d5e7e1" stroke="#5b483a" stroke-width="2.4"/>
     <path d="M20.6 29.2l5.4 2.8-5.4 2.8M43.4 29.2l-5.4 2.8 5.4 2.8" fill="none" stroke="#5b483a" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>
     <path d="M24 42.5c1.8-1.8 3.6 1 5.4-.7s3.6 1 5.4-.7 3.2 1 4.8.2" fill="none" stroke="#5b483a" stroke-width="2.2" stroke-linecap="round"/>
-    <path d="M50.5 14c-2 3.2-3.4 5.6-3.4 7.5a3.4 3.4 0 0 0 6.8 0c0-1.9-1.4-4.3-3.4-7.5z" fill="#9bc5e8" stroke="#5b483a" stroke-width="1.6"/>
+    <path class="svg-drop-fall" d="M50.5 14c-2 3.2-3.4 5.6-3.4 7.5a3.4 3.4 0 0 0 6.8 0c0-1.9-1.4-4.3-3.4-7.5z" fill="#9bc5e8" stroke="#5b483a" stroke-width="1.6"/>
     <path d="M12 18c2-2 5.4-2 7.4 0" fill="none" stroke="#8aa8cb" stroke-width="2" stroke-linecap="round"/>`,
   mood_sad: `
-    <circle cx="32" cy="34" r="24" fill="#ddeaf8" opacity="0.85"/>
+    <circle cx="32" cy="34" r="25" fill="#ddeaf8" opacity="0.88"/>
     <circle cx="32" cy="34" r="19" fill="#cbe0f5" stroke="#5b483a" stroke-width="2.4"/>
     <path d="M19.8 29c2-.6 4-1.6 5.6-2.8M44.2 29c-2-.6-4-1.6-5.6-2.8" stroke="#5b483a" stroke-width="2.2" stroke-linecap="round"/>
     <circle cx="24" cy="33.4" r="2.5" fill="#5b483a"/><circle cx="23.2" cy="32.5" r="0.9" fill="#ffffff"/>
     <circle cx="40" cy="33.4" r="2.5" fill="#5b483a"/><circle cx="39.2" cy="32.5" r="0.9" fill="#ffffff"/>
     <path d="M25.8 43.2c2.8-2.8 9.6-2.8 12.4 0" fill="none" stroke="#5b483a" stroke-width="2.3" stroke-linecap="round"/>
-    <path d="M43.4 37.6c-1.4 2.4-2.4 4.1-2.4 5.5a2.4 2.4 0 0 0 4.8 0c0-1.4-1-3.1-2.4-5.5z" fill="#7fb5e6" stroke="#5b483a" stroke-width="1.5"/>
-    <path d="M15 11l-1.5 3.5M23 9l-1.5 3.5" stroke="#7fb5e6" stroke-width="2" stroke-linecap="round"/>`,
+    <path class="svg-drop-fall" d="M43.4 37.6c-1.4 2.4-2.4 4.1-2.4 5.5a2.4 2.4 0 0 0 4.8 0c0-1.4-1-3.1-2.4-5.5z" fill="#7fb5e6" stroke="#5b483a" stroke-width="1.5"/>
+    <path class="svg-drop-fall" style="animation-delay:0.9s" d="M15 11l-1.5 3.5M23 9l-1.5 3.5" stroke="#7fb5e6" stroke-width="2" stroke-linecap="round"/>`,
   mood_angry: `
-    <circle cx="32" cy="34" r="24" fill="#fae1d8" opacity="0.85"/>
+    <circle cx="32" cy="34" r="25" fill="#fae1d8" opacity="0.88"/>
     <circle cx="32" cy="34" r="19" fill="#f5c3b3" stroke="#5b483a" stroke-width="2.4"/>
-    <ellipse cx="20.5" cy="38.2" rx="3.4" ry="2.2" fill="#e07b70" opacity="0.5"/>
-    <ellipse cx="43.5" cy="38.2" rx="3.4" ry="2.2" fill="#e07b70" opacity="0.5"/>
+    <ellipse cx="20.5" cy="38.2" rx="3.4" ry="2.2" fill="#e07b70" opacity="0.52"/>
+    <ellipse cx="43.5" cy="38.2" rx="3.4" ry="2.2" fill="#e07b70" opacity="0.52"/>
     <path d="M19.8 27.6l6.8 3.2M44.2 27.6l-6.8 3.2" stroke="#5b483a" stroke-width="2.5" stroke-linecap="round"/>
     <circle cx="24" cy="33.8" r="2.4" fill="#5b483a"/>
     <circle cx="40" cy="33.8" r="2.4" fill="#5b483a"/>
     <path d="M25.2 43c3-2.5 10.6-2.5 13.6 0" fill="none" stroke="#5b483a" stroke-width="2.4" stroke-linecap="round"/>
-    <path d="M47 12c2-2 4.5-.8 4 1.8 2.2.3 2.8 3 .8 4.2" fill="none" stroke="#c95656" stroke-width="2.1" stroke-linecap="round"/>`,
+    <path class="svg-steam-rise" d="M47 12c2-2 4.5-.8 4 1.8 2.2.3 2.8 3 .8 4.2" fill="none" stroke="#c95656" stroke-width="2.1" stroke-linecap="round"/>`,
   mood_boring: `
-    <circle cx="32" cy="34" r="24" fill="#f4f0e4" opacity="0.85"/>
+    <circle cx="32" cy="34" r="25" fill="#f4f0e4" opacity="0.88"/>
     <circle cx="32" cy="34" r="19" fill="#ede6d5" stroke="#5b483a" stroke-width="2.4"/>
     <path d="M20.2 31.2h6.6M37.2 31.2h6.6" stroke="#5b483a" stroke-width="2.3" stroke-linecap="round"/>
     <circle cx="23.5" cy="33.6" r="1.8" fill="#5b483a"/>
     <circle cx="40.5" cy="33.6" r="1.8" fill="#5b483a"/>
     <ellipse cx="32" cy="42.2" rx="3.6" ry="4" fill="#d9a594" stroke="#5b483a" stroke-width="2.1"/>
-    <circle cx="51" cy="16" r="4.8" fill="rgba(183,215,242,0.55)" stroke="#7c98b6" stroke-width="1.6"/>
-    <circle cx="44" cy="10" r="2.2" fill="rgba(183,215,242,0.55)" stroke="#7c98b6" stroke-width="1.3"/>`,
+    <g class="svg-bubble-float">
+      <circle cx="51" cy="16" r="5" fill="rgba(183,215,242,0.58)" stroke="#7c98b6" stroke-width="1.6"/>
+      <circle cx="44" cy="10" r="2.4" fill="rgba(183,215,242,0.58)" stroke="#7c98b6" stroke-width="1.3"/>
+    </g>`,
 
-  // === 4 大心靈維他命卡面主題插畫（80x52 viewBox） ===
+  // === 4 大精緻繪本維他命卡插畫（96x60 viewBox，含微動態） ===
   vit_seed: `
-    <ellipse cx="40" cy="44" rx="22" ry="5" fill="#e2ebd8"/>
-    <path d="M40 43V23" stroke="#6e5543" stroke-width="2.4" stroke-linecap="round"/>
-    <path d="M40 25c0-8 7-13 15-12-.5 8-6.5 13-15 12z" fill="#a8c28e" stroke="#5b483a" stroke-width="1.8" stroke-linejoin="round"/>
-    <path d="M40 31c-.8-7-7-11-14-10 .5 7 6 11 14 10z" fill="#c8dbb2" stroke="#5b483a" stroke-width="1.8" stroke-linejoin="round"/>
-    <circle cx="63" cy="12" r="5" fill="#fae09e" stroke="#d98c6e" stroke-width="1.4"/>`,
+    <ellipse cx="48" cy="51" rx="28" ry="5.5" fill="#e2ebd8"/>
+    <g class="svg-sway">
+      <path d="M48 50V24" stroke="#6e5543" stroke-width="2.5" stroke-linecap="round"/>
+      <path d="M48 27c0-9 8-15 17-14-.6 9-7.5 15-17 14z" fill="#a8c28e" stroke="#5b483a" stroke-width="1.8" stroke-linejoin="round"/>
+      <path d="M48 34c-.9-8-8-13-16-12 .6 8 7 13 16 12z" fill="#c8dbb2" stroke="#5b483a" stroke-width="1.8" stroke-linejoin="round"/>
+    </g>
+    <circle class="svg-pulse" cx="76" cy="14" r="6" fill="#fae09e" stroke="#d98c6e" stroke-width="1.5"/>`,
   vit_star: `
-    <path d="M28 32A12 12 0 0 1 16 14a12.5 12.5 0 1 0 16 16z" fill="#fae29f" stroke="#5b483a" stroke-width="1.8" stroke-linejoin="round"/>
-    <path d="M54 11c.8 5.2 2.8 7.2 8 8-5.2.8-7.2 2.8-8 8-.8-5.2-2.8-7.2-8-8 5.2-.8 7.2-2.8 8-8z" fill="#f6d58a" stroke="#5b483a" stroke-width="1.5" stroke-linejoin="round"/>
-    <circle cx="42" cy="36" r="2.2" fill="#9cb4d6"/><circle cx="64" cy="34" r="1.8" fill="#e5a385"/>`,
+    <path class="svg-bob" d="M32 38A13 13 0 0 1 19 18a13.5 13.5 0 1 0 18 18z" fill="#fae29f" stroke="#5b483a" stroke-width="1.8" stroke-linejoin="round"/>
+    <path class="svg-twinkle" d="M64 11c.9 5.8 3.2 8.1 9 9-5.8.9-8.1 3.2-9 9-.9-5.8-3.2-8.1-9-9 5.8-.9 8.1-3.2 9-9z" fill="#f6d58a" stroke="#5b483a" stroke-width="1.6" stroke-linejoin="round"/>
+    <circle class="svg-twinkle" style="animation-delay:0.8s" cx="48" cy="44" r="2.4" fill="#9cb4d6"/>
+    <circle class="svg-twinkle" style="animation-delay:1.2s" cx="76" cy="40" r="2" fill="#e5a385"/>`,
   vit_breeze: `
-    <path d="M12 24h26c5 0 8-3 8-6.5S43 11 38.5 11c-3.2 0-5.4 1.7-6.2 4" fill="none" stroke="#6c8db5" stroke-width="2.2" stroke-linecap="round"/>
-    <path d="M18 35h38c5 0 8 3 8 6.5S61 48 56.5 48" fill="none" stroke="#7c9469" stroke-width="2.2" stroke-linecap="round"/>
-    <path d="M55 19c2.5-4.5 7.5-7 12.5-5.5-1.5 5-5.8 8-12.5 5.5z" fill="#b7cea0" stroke="#5b483a" stroke-width="1.6"/>`,
+    <path d="M12 27h30c6 0 9.5-3.4 9.5-7.4S48 12 42.8 12c-3.6 0-6.2 2-7 4.6" fill="none" stroke="#6c8db5" stroke-width="2.3" stroke-linecap="round"/>
+    <path d="M20 40h44c6 0 9.5 3.4 9.5 7.4S70 55 64.5 55" fill="none" stroke="#7c9469" stroke-width="2.3" stroke-linecap="round"/>
+    <path class="svg-bob" d="M64 21c3-5.2 8.8-8 14.5-6.2-1.8 5.6-6.8 9-14.5 6.2z" fill="#b7cea0" stroke="#5b483a" stroke-width="1.7"/>`,
   vit_sun: `
-    <circle cx="40" cy="28" r="11" fill="#fde29e" stroke="#5b483a" stroke-width="1.9"/>
-    <path d="M40 8v4M40 44v4M20 28h4M56 28h4M26 14l3 3M51 39l3 3M54 14l-3 3M29 39l-3 3" stroke="#d98c6e" stroke-width="2" stroke-linecap="round"/>
-    <path d="M40 31.5c-2.2-1.5-3.6-2.9-3.6-4.5 0-1.2.9-2 2-2 .7 0 1.3.4 1.6 1 .3-.6.9-1 1.6-1 1.1 0 2 .8 2 2 0 1.6-1.4 3-3.6 4.5z" fill="#e59887"/>`
+    <g class="svg-spin-slow">
+      <path d="M48 6v5M48 49v5M24 30h5M67 30h5M31 13l3.5 3.5M61.5 43.5L65 47M65 13l-3.5 3.5M34.5 43.5L31 47" stroke="#d98c6e" stroke-width="2.1" stroke-linecap="round"/>
+    </g>
+    <circle cx="48" cy="30" r="12.5" fill="#fde29e" stroke="#5b483a" stroke-width="1.9"/>
+    <path class="svg-pulse" d="M48 34c-2.4-1.7-4-3.2-4-5 0-1.3 1-2.2 2.2-2.2.8 0 1.4.4 1.8 1.1.4-.7 1-1.1 1.8-1.1 1.2 0 2.2.9 2.2 2.2 0 1.8-1.6 3.3-4 5z" fill="#e59887"/>`
 };
 
 function renderHandIcon(name, size = 20, extraClass = '') {
@@ -1947,7 +1971,7 @@ function renderHandIcon(name, size = 20, extraClass = '') {
   const isHero = name.endsWith('Hero');
   const isMood = name.startsWith('mood_');
   const isVit = name.startsWith('vit_');
-  const vb = isHero ? '0 0 64 64' : (isMood ? '0 0 64 64' : (isVit ? '0 0 80 52' : '0 0 24 24'));
+  const vb = isHero ? '0 0 64 64' : (isMood ? '0 0 64 64' : (isVit ? '0 0 96 60' : '0 0 24 24'));
   let cls = `hd-icon ${extraClass}`.trim();
   if (isHero) cls = `hd-hero-svg ${extraClass}`.trim();
   else if (isMood) cls = `${extraClass || 'hd-mood-svg'}`.trim();
@@ -1959,7 +1983,7 @@ function renderHandIcon(name, size = 20, extraClass = '') {
 function renderTreeHoleStamp() {
   return `
     <svg class="postcard-stamp" viewBox="0 0 84 84" fill="none" aria-hidden="true">
-      <circle cx="42" cy="42" r="36" fill="rgba(238,244,234,0.72)" stroke="#7c9469" stroke-width="2.2" stroke-dasharray="5 3"/>
+      <circle cx="42" cy="42" r="36" fill="rgba(238,244,234,0.78)" stroke="#7c9469" stroke-width="2.2" stroke-dasharray="5 3"/>
       <circle cx="42" cy="42" r="29" stroke="#7c9469" stroke-width="1.3"/>
       <path d="M42 35c-2.8-2.2-5-4-5-6.2 0-1.6 1.2-2.8 2.8-2.8 1 0 1.8.5 2.2 1.3.4-.8 1.2-1.3 2.2-1.3 1.6 0 2.8 1.2 2.8 2.8 0 2.2-2.2 4-5 6.2z" fill="#d98c6e" stroke="#5b483a" stroke-width="1.3"/>
       <text x="42" y="49" text-anchor="middle" font-size="9.5" font-weight="700" fill="#4f643f" font-family="Zen Maru Gothic, sans-serif">福科樹洞</text>
@@ -1976,15 +2000,12 @@ function hydrateStaticIcons() {
 }
 
 /* =========================================================
-   二、即時繪本天氣粒子畫布引擎（10 種情緒氣候 × 60fps 輕量運算）
+   二、多層互動繪本天氣畫布 v4.0（光束、絲帶、視差雲、雨窗漣漪、游標星塵軌跡）
    ========================================================= */
 const weatherEngine = {
-  canvas: null,
-  ctx: null,
-  mode: 'meadow',
-  particles: [],
-  rafId: null,
-  reducedMotion: false,
+  canvas: null, ctx: null, mode: 'meadow',
+  particles: [], trails: [], ripples: [],
+  rafId: null, reducedMotion: false, tickCount: 0, lastTrailAt: 0,
 
   init() {
     this.canvas = document.getElementById('weather-canvas');
@@ -1997,6 +2018,37 @@ const weatherEngine = {
       if (document.hidden) this.pause();
       else if (!this.reducedMotion) this.loop();
     });
+
+    // 輕柔互動星塵軌跡＆背景泡泡點擊戳破彩蛋
+    window.addEventListener('pointermove', (e) => {
+      if (this.reducedMotion) return;
+      const now = performance.now();
+      if (now - this.lastTrailAt < 55) return;
+      this.lastTrailAt = now;
+      this.trails.push({
+        x: e.clientX, y: e.clientY,
+        r: 2 + Math.random() * 2.5,
+        vy: -0.35 - Math.random() * 0.4,
+        vx: (Math.random() - 0.5) * 0.4,
+        life: 1,
+        color: this.mode === 'sad' ? '#9bc5e8' : (this.mode === 'warm' ? '#f2a696' : '#f6d58a')
+      });
+      if (this.trails.length > 26) this.trails.shift();
+    }, { passive: true });
+
+    window.addEventListener('pointerdown', (e) => {
+      if (this.reducedMotion) return;
+      this.ripples.push({ x: e.clientX, y: e.clientY, r: 4, maxR: 38, alpha: 0.4 });
+      if (this.mode === 'boring') {
+        for (let i = 0; i < this.particles.length; i++) {
+          const p = this.particles[i];
+          if (Math.hypot(p.x - e.clientX, p.y - e.clientY) < p.r + 24) {
+            this.particles[i] = this.spawnParticle(false);
+          }
+        }
+      }
+    }, { passive: true });
+
     this.setMode('meadow');
     if (this.reducedMotion) this.drawFrame(true);
     else this.loop();
@@ -2014,49 +2066,86 @@ const weatherEngine = {
 
   setMode(mode) {
     this.mode = mode || 'meadow';
-    const count = this.mode === 'sad' || this.mode === 'anxious' ? 42 : 28;
+    const count = this.mode === 'sad' || this.mode === 'anxious' ? 46 : 32;
     this.particles = [];
-    for (let i = 0; i < count; i++) {
-      this.particles.push(this.spawnParticle(true));
-    }
+    for (let i = 0; i < count; i++) this.particles.push(this.spawnParticle(true));
     if (this.reducedMotion) this.drawFrame(true);
   },
 
   spawnParticle(randomY = false) {
-    const w = this.w || 1000;
-    const h = this.h || 800;
+    const w = this.w || 1000, h = this.h || 800;
+    const rises = this.mode === 'angry' || this.mode === 'warm' || this.mode === 'boring';
     const p = {
       x: Math.random() * w,
-      y: randomY ? Math.random() * h : (this.mode === 'angry' || this.mode === 'warm' || this.mode === 'boring' ? h + 20 : -20),
-      r: 2 + Math.random() * 4.5,
+      y: randomY ? Math.random() * h : (rises ? h + 24 : -24),
+      r: 2.2 + Math.random() * 4.8,
       vx: (Math.random() - 0.5) * 0.45,
-      vy: 0.3 + Math.random() * 0.7,
-      alpha: 0.25 + Math.random() * 0.45,
+      vy: 0.3 + Math.random() * 0.65,
+      alpha: 0.25 + Math.random() * 0.48,
       phase: Math.random() * Math.PI * 2,
       rot: Math.random() * Math.PI * 2
     };
-    if (this.mode === 'sad') { p.vx = -0.7; p.vy = 4.2 + Math.random() * 2.5; p.len = 12 + Math.random() * 10; }
-    else if (this.mode === 'anxious') { p.vx = -1.2; p.vy = 3.2 + Math.random() * 2; p.len = 9 + Math.random() * 8; }
-    else if (this.mode === 'angry') { p.vx = (Math.random() - 0.5) * 0.7; p.vy = -(0.6 + Math.random() * 1.1); }
-    else if (this.mode === 'warm') { p.vx = (Math.random() - 0.5) * 0.4; p.vy = -(0.35 + Math.random() * 0.65); p.r = 4 + Math.random() * 6; }
-    else if (this.mode === 'boring') { p.vx = (Math.random() - 0.5) * 0.3; p.vy = -(0.3 + Math.random() * 0.55); p.r = 6 + Math.random() * 10; }
-    else if (this.mode === 'calm') { p.vx = 0.55 + Math.random() * 0.6; p.vy = 0.15 + Math.random() * 0.35; }
-    else if (this.mode === 'tired') { p.vx = 0.22 + Math.random() * 0.3; p.vy = (Math.random() - 0.5) * 0.1; p.r = 18 + Math.random() * 22; p.alpha = 0.12 + Math.random() * 0.14; }
+    if (this.mode === 'sad') { p.vx = -0.8; p.vy = 4.4 + Math.random() * 2.5; p.len = 13 + Math.random() * 11; }
+    else if (this.mode === 'anxious') { p.vx = -1.3; p.vy = 3.4 + Math.random() * 2; p.len = 9 + Math.random() * 9; }
+    else if (this.mode === 'angry') { p.vx = (Math.random() - 0.5) * 0.7; p.vy = -(0.65 + Math.random() * 1.15); }
+    else if (this.mode === 'warm') { p.vx = (Math.random() - 0.5) * 0.4; p.vy = -(0.38 + Math.random() * 0.65); p.r = 4.5 + Math.random() * 6.5; }
+    else if (this.mode === 'boring') { p.vx = (Math.random() - 0.5) * 0.32; p.vy = -(0.35 + Math.random() * 0.6); p.r = 7 + Math.random() * 12; }
+    else if (this.mode === 'calm') { p.vx = 0.6 + Math.random() * 0.65; p.vy = 0.14 + Math.random() * 0.35; }
+    else if (this.mode === 'tired') { p.vx = 0.22 + Math.random() * 0.28; p.vy = (Math.random() - 0.5) * 0.08; p.r = 20 + Math.random() * 24; p.alpha = 0.13 + Math.random() * 0.14; }
     return p;
+  },
+
+  drawHeart(ctx, x, y, s) {
+    ctx.beginPath();
+    ctx.moveTo(x, y + s * 0.4);
+    ctx.bezierCurveTo(x - s, y - s * 0.4, x - s * 0.6, y - s * 1.2, x, y - s * 0.5);
+    ctx.bezierCurveTo(x + s * 0.6, y - s * 1.2, x + s, y - s * 0.4, x, y + s * 0.4);
+    ctx.fill();
   },
 
   drawFrame(isStatic = false) {
     if (!this.ctx) return;
     const ctx = this.ctx;
     ctx.clearRect(0, 0, this.w, this.h);
+    this.tickCount += 0.014;
 
+    // 1. 氛圍光束（晴朗／晨光）或微風絲帶（平靜）
+    if (this.mode === 'meadow' || this.mode === 'happy') {
+      const grad = ctx.createLinearGradient(this.w * 0.85, 0, this.w * 0.35, this.h * 0.75);
+      grad.addColorStop(0, this.mode === 'happy' ? 'rgba(254, 240, 178, 0.22)' : 'rgba(255, 250, 224, 0.16)');
+      grad.addColorStop(1, 'rgba(255, 255, 255, 0)');
+      ctx.fillStyle = grad;
+      ctx.beginPath();
+      ctx.moveTo(this.w * 0.65, 0); ctx.lineTo(this.w, 0);
+      ctx.lineTo(this.w * 0.52, this.h); ctx.lineTo(this.w * 0.18, this.h);
+      ctx.closePath(); ctx.fill();
+    } else if (this.mode === 'calm') {
+      ctx.save();
+      ctx.strokeStyle = 'rgba(124, 148, 105, 0.14)';
+      ctx.lineWidth = 2;
+      for (let r = 0; r < 2; r++) {
+        ctx.beginPath();
+        const baseY = this.h * (0.28 + r * 0.36);
+        for (let x = 0; x <= this.w; x += 28) {
+          const y = baseY + Math.sin(x * 0.008 + this.tickCount * 1.5 + r * 2) * 18;
+          if (x === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+        }
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+
+    // 2. 主氣候粒子群
     for (let i = 0; i < this.particles.length; i++) {
       const p = this.particles[i];
       if (!isStatic) {
-        p.phase += 0.02;
-        p.x += p.vx + Math.sin(p.phase) * (this.mode === 'sad' || this.mode === 'anxious' ? 0 : 0.25);
+        p.phase += 0.022;
+        p.x += p.vx + Math.sin(p.phase) * (this.mode === 'sad' || this.mode === 'anxious' ? 0 : 0.28);
         p.y += p.vy;
-        if (p.y > this.h + 40 || p.y < -40 || p.x > this.w + 60 || p.x < -60) {
+        if ((this.mode === 'sad' || this.mode === 'anxious') && p.y > this.h * 0.75 && Math.random() > 0.992) {
+          this.ripples.push({ x: p.x, y: p.y, r: 2, maxR: 26, alpha: 0.32 });
+        }
+        if (p.y > this.h + 45 || p.y < -45 || p.x > this.w + 70 || p.x < -70) {
           this.particles[i] = this.spawnParticle(false);
           continue;
         }
@@ -2066,86 +2155,95 @@ const weatherEngine = {
       ctx.globalAlpha = p.alpha;
 
       if (this.mode === 'sad' || this.mode === 'anxious') {
-        ctx.strokeStyle = this.mode === 'sad' ? '#7c9fc9' : '#7ea8a0';
-        ctx.lineWidth = 1.4;
-        ctx.lineCap = 'round';
-        ctx.beginPath();
-        ctx.moveTo(p.x, p.y);
-        ctx.lineTo(p.x + p.vx * 2.5, p.y + p.len);
-        ctx.stroke();
+        ctx.strokeStyle = this.mode === 'sad' ? '#7c9fc9' : '#7aa69d';
+        ctx.lineWidth = 1.45; ctx.lineCap = 'round';
+        ctx.beginPath(); ctx.moveTo(p.x, p.y);
+        ctx.lineTo(p.x + p.vx * 2.6, p.y + p.len); ctx.stroke();
       } else if (this.mode === 'boring') {
-        ctx.strokeStyle = '#9bb2cf';
+        ctx.strokeStyle = 'rgba(130, 165, 208, 0.75)';
         ctx.fillStyle = 'rgba(255, 255, 255, 0.28)';
-        ctx.lineWidth = 1.2;
-        ctx.beginPath();
-        ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.stroke();
+        ctx.lineWidth = 1.3;
+        ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.8)';
+        ctx.beginPath(); ctx.arc(p.x - p.r * 0.32, p.y - p.r * 0.32, p.r * 0.22, 0, Math.PI * 2); ctx.fill();
       } else if (this.mode === 'angry') {
-        ctx.fillStyle = p.y < this.h * 0.45 ? '#f6d58a' : '#e8956f';
-        ctx.beginPath();
-        ctx.arc(p.x, p.y, p.r * 0.85, 0, Math.PI * 2);
-        ctx.fill();
+        const cooled = p.y < this.h * 0.48;
+        ctx.fillStyle = cooled ? '#f6d58a' : '#e88a64';
+        ctx.shadowBlur = 8; ctx.shadowColor = cooled ? '#f6d58a' : '#e88a64';
+        ctx.beginPath(); ctx.arc(p.x, p.y, p.r * 0.85, 0, Math.PI * 2); ctx.fill();
       } else if (this.mode === 'warm') {
-        ctx.fillStyle = i % 3 === 0 ? '#eb9d8e' : '#fae0c8';
-        ctx.beginPath();
-        ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
-        ctx.fill();
+        ctx.fillStyle = i % 3 === 0 ? '#eb9d8e' : '#f8d5b8';
+        if (i % 3 === 0) this.drawHeart(ctx, p.x, p.y, p.r * 1.1);
+        else { ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2); ctx.fill(); }
       } else if (this.mode === 'confused') {
-        const glow = 0.35 + 0.45 * Math.abs(Math.sin(p.phase * 1.4));
+        const glow = 0.32 + 0.55 * Math.abs(Math.sin(p.phase * 1.4));
         ctx.globalAlpha = glow;
-        ctx.fillStyle = '#fef08a';
-        ctx.beginPath();
-        ctx.arc(p.x, p.y, p.r * 0.9, 0, Math.PI * 2);
-        ctx.fill();
+        ctx.fillStyle = '#fef08a'; ctx.shadowBlur = 12; ctx.shadowColor = '#fde047';
+        ctx.beginPath(); ctx.arc(p.x, p.y, p.r * 0.85, 0, Math.PI * 2); ctx.fill();
       } else if (this.mode === 'tired') {
         ctx.fillStyle = '#ffffff';
         ctx.beginPath();
-        ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+        ctx.arc(p.x, p.y, p.r * 0.72, 0, Math.PI * 2);
+        ctx.arc(p.x + p.r * 0.55, p.y - p.r * 0.14, p.r * 0.56, 0, Math.PI * 2);
+        ctx.arc(p.x - p.r * 0.5, p.y + p.r * 0.05, p.r * 0.5, 0, Math.PI * 2);
         ctx.fill();
       } else if (this.mode === 'happy') {
         ctx.fillStyle = i % 2 === 0 ? '#f6c86b' : '#f29f88';
-        ctx.translate(p.x, p.y);
-        ctx.rotate(p.phase);
+        ctx.translate(p.x, p.y); ctx.rotate(p.phase);
         ctx.beginPath();
-        ctx.moveTo(0, -p.r); ctx.lineTo(p.r * 0.35, -p.r * 0.35);
-        ctx.lineTo(p.r, 0); ctx.lineTo(p.r * 0.35, p.r * 0.35);
-        ctx.lineTo(0, p.r); ctx.lineTo(-p.r * 0.35, p.r * 0.35);
-        ctx.lineTo(-p.r, 0); ctx.lineTo(-p.r * 0.35, -p.r * 0.35);
-        ctx.closePath();
-        ctx.fill();
+        ctx.moveTo(0, -p.r * 1.15); ctx.lineTo(p.r * 0.35, -p.r * 0.35);
+        ctx.lineTo(p.r * 1.15, 0); ctx.lineTo(p.r * 0.35, p.r * 0.35);
+        ctx.lineTo(0, p.r * 1.15); ctx.lineTo(-p.r * 0.35, p.r * 0.35);
+        ctx.lineTo(-p.r * 1.15, 0); ctx.lineTo(-p.r * 0.35, -p.r * 0.35);
+        ctx.closePath(); ctx.fill();
       } else {
-        // meadow & calm: 飄落柔葉與蒲公英微粒
+        // meadow & calm: 雙色葉片與蒲公英
         ctx.fillStyle = i % 2 === 0 ? '#a8c28e' : '#f6d58a';
-        ctx.translate(p.x, p.y);
-        ctx.rotate(p.rot + Math.sin(p.phase) * 0.6);
-        ctx.beginPath();
-        ctx.ellipse(0, 0, p.r * 1.4, p.r * 0.7, 0, 0, Math.PI * 2);
-        ctx.fill();
+        ctx.translate(p.x, p.y); ctx.rotate(p.rot + Math.sin(p.phase) * 0.7);
+        ctx.beginPath(); ctx.ellipse(0, 0, p.r * 1.45, p.r * 0.68, 0, 0, Math.PI * 2); ctx.fill();
       }
+      ctx.restore();
+    }
+
+    // 3. 漣漪擴散層（雨滴＋點擊互動）
+    for (let i = this.ripples.length - 1; i >= 0; i--) {
+      const rp = this.ripples[i];
+      rp.r += 0.9; rp.alpha -= 0.012;
+      if (rp.alpha <= 0 || rp.r > rp.maxR) { this.ripples.splice(i, 1); continue; }
+      ctx.save();
+      ctx.globalAlpha = rp.alpha;
+      ctx.strokeStyle = this.mode === 'sad' ? '#7c9fc9' : '#9eb88b';
+      ctx.lineWidth = 1.2;
+      ctx.beginPath(); ctx.arc(rp.x, rp.y, rp.r, 0, Math.PI * 2); ctx.stroke();
+      ctx.restore();
+    }
+
+    // 4. 游標星塵軌跡層
+    for (let i = this.trails.length - 1; i >= 0; i--) {
+      const tr = this.trails[i];
+      tr.x += tr.vx; tr.y += tr.vy; tr.life -= 0.025;
+      if (tr.life <= 0) { this.trails.splice(i, 1); continue; }
+      ctx.save();
+      ctx.globalAlpha = tr.life * 0.6;
+      ctx.fillStyle = tr.color;
+      ctx.beginPath(); ctx.arc(tr.x, tr.y, tr.r * tr.life, 0, Math.PI * 2); ctx.fill();
       ctx.restore();
     }
   },
 
   loop() {
     this.pause();
-    const tick = () => {
-      this.drawFrame(false);
-      this.rafId = requestAnimationFrame(tick);
-    };
+    const tick = () => { this.drawFrame(false); this.rafId = requestAnimationFrame(tick); };
     this.rafId = requestAnimationFrame(tick);
   },
 
   pause() {
-    if (this.rafId) {
-      cancelAnimationFrame(this.rafId);
-      this.rafId = null;
-    }
+    if (this.rafId) { cancelAnimationFrame(this.rafId); this.rafId = null; }
   }
 };
 
 /* =========================================================
-   三、核心設定與內容資料庫（27 子情緒、36+ 專屬練習、30 樹洞、36 維他命）
+   三、核心設定、工具與完整內容資料庫
    ========================================================= */
 const APP_CONFIG = {
   GOOGLE_SCRIPT_URL: "https://script.google.com/macros/s/AKfycbwWQOxG_LN3QnBa7LY_YDZa07aRtwCC9pFDVcN6VvZeEgi7Q4p4oq9GuBoU9jBYZsRNFA/exec",
@@ -2154,17 +2252,11 @@ const APP_CONFIG = {
 };
 
 function escapeHTML(str) {
-  return String(str ?? '')
-    .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+  return String(str ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
 }
-
 function normalizeFullWidthDigits(str) {
-  return String(str ?? '').replace(/[０-９]/g, (ch) =>
-    String.fromCharCode(ch.charCodeAt(0) - 0xFEE0)
-  );
+  return String(str ?? '').replace(/[０-９]/g, (ch) => String.fromCharCode(ch.charCodeAt(0) - 0xFEE0));
 }
-
 function safeSessionGet(key) { try { return sessionStorage.getItem(key); } catch (e) { return null; } }
 function safeSessionSet(key, val) { try { sessionStorage.setItem(key, val); } catch (e) { /* ignore */ } }
 
@@ -2176,6 +2268,35 @@ function showToast(msg, duration = 3000) {
   el.classList.add('show');
   if (toastTimer) clearTimeout(toastTimer);
   toastTimer = setTimeout(() => el.classList.remove('show'), duration);
+}
+
+// 共用微粒濺射特效（徽章彈跳、音階泡泡、送出微光用）
+function spawnSparkBurst(x, y, colors = ['#f6d58a', '#a8c28e', '#eb9d8e', '#a8c4e3'], count = 8) {
+  if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  for (let i = 0; i < count; i++) {
+    const dot = document.createElement('div');
+    dot.className = 'pop-spark';
+    const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.5;
+    const dist = 24 + Math.random() * 26;
+    dot.style.left = `${x}px`;
+    dot.style.top = `${y}px`;
+    dot.style.backgroundColor = colors[i % colors.length];
+    dot.style.setProperty('--sx', `${Math.cos(angle) * dist}px`);
+    dot.style.setProperty('--sy', `${Math.sin(angle) * dist}px`);
+    document.body.appendChild(dot);
+    setTimeout(() => dot.remove(), 580);
+  }
+}
+
+function boopTreeEmblem(e) {
+  const stage = document.getElementById('emblem-stage');
+  if (!stage) return;
+  stage.classList.remove('boop');
+  void stage.offsetWidth;
+  stage.classList.add('boop');
+  const rect = stage.getBoundingClientRect();
+  spawnSparkBurst(rect.left + rect.width / 2, rect.top + rect.height / 2, ['#a8c28e', '#f6d58a', '#eb9d8e', '#c6d9af'], 10);
+  soundEngine.playBubbleNote(Math.floor(Math.random() * 6));
 }
 
 const moodApp = {
@@ -2206,12 +2327,9 @@ const moodApp = {
       quote: '太棒了！你的快樂就像一道暖陽，照亮了今天！',
       tip: '試著把今天發生的一件小確幸記下來，以後低落時拿出來翻看，會很有力量喔。',
       chips: [
-        { icon: 'sparkle', text: '把今天的好事寫進筆記' },
-        { icon: 'heart', text: '跟朋友分享這份開心' },
-        { icon: 'gift', text: '獎勵自己喜歡的小點心' },
-        { icon: 'sun', text: '給努力的自己拍拍手' },
-        { icon: 'leaf', text: '抬頭看看今天的天空' },
-        { icon: 'chat', text: '留一句話給未來的自己' }
+        { icon: 'sparkle', text: '把今天的好事寫進筆記' }, { icon: 'heart', text: '跟朋友分享這份開心' },
+        { icon: 'gift', text: '獎勵自己喜歡的小點心' }, { icon: 'sun', text: '給努力的自己拍拍手' },
+        { icon: 'leaf', text: '抬頭看看今天的天空' }, { icon: 'chat', text: '留一句話給未來的自己' }
       ]
     },
     {
@@ -2222,12 +2340,9 @@ const moodApp = {
       quote: '平穩就是最溫柔的力量，好好享受這份寧靜吧。',
       tip: '趁現在心很靜，花 1 分鐘感受自己的呼吸，把這份舒服的節奏記在身體裡。',
       chips: [
-        { icon: 'breeze', text: '慢慢深呼吸三次' },
-        { icon: 'water', text: '泡杯溫水慢慢喝完' },
-        { icon: 'headphones', text: '聽一首輕柔純音樂' },
-        { icon: 'leaf', text: '看窗外綠葉發呆 3 分鐘' },
-        { icon: 'sprout', text: '伸懶腰放鬆肩膀' },
-        { icon: 'moon', text: '今晚給自己早點休息' }
+        { icon: 'breeze', text: '慢慢深呼吸三次' }, { icon: 'water', text: '泡杯溫水慢慢喝完' },
+        { icon: 'headphones', text: '聽一首輕柔純音樂' }, { icon: 'leaf', text: '看窗外綠葉發呆 3 分鐘' },
+        { icon: 'sprout', text: '伸懶腰放鬆肩膀' }, { icon: 'moon', text: '今晚給自己早點休息' }
       ]
     },
     {
@@ -2238,12 +2353,9 @@ const moodApp = {
       quote: '被理解、被愛的感覺真好！你本來就值得這份溫暖。',
       tip: '接收到溫暖後，不妨傳個貼圖或一句謝謝，把這份好心情也分享給你關心的人。',
       chips: [
-        { icon: 'heart', text: '跟關心我的人說聲謝謝' },
-        { icon: 'chat', text: '傳個暖心貼圖給朋友' },
-        { icon: 'sparkle', text: '記下這段溫暖的回憶' },
-        { icon: 'water', text: '喝一杯溫熱飲料' },
-        { icon: 'gift', text: '稱讚身旁的一位同學' },
-        { icon: 'sun', text: '對鏡子裡的自己笑一下' }
+        { icon: 'heart', text: '跟關心我的人說聲謝謝' }, { icon: 'chat', text: '傳個暖心貼圖給朋友' },
+        { icon: 'sparkle', text: '記下這段溫暖的回憶' }, { icon: 'water', text: '喝一杯溫熱飲料' },
+        { icon: 'gift', text: '稱讚身旁的一位同學' }, { icon: 'sun', text: '對鏡子裡的自己笑一下' }
       ]
     },
     {
@@ -2254,12 +2366,9 @@ const moodApp = {
       quote: '辛苦你撐到現在了，沒電的時候就允許自己先躺平吧。',
       tip: '【低耗能模式】今天的任務就是「對自己溫柔一點」。允許自己今晚早睡半小時，不勉強自己。',
       chips: [
-        { icon: 'moon', text: '趴著閉眼休息 5 分鐘' },
-        { icon: 'water', text: '先喝一大口溫水' },
-        { icon: 'headphones', text: '戴耳機隔絕吵雜 3 分鐘' },
-        { icon: 'sprout', text: '轉動脖子與肩膀放鬆' },
-        { icon: 'breeze', text: '允許自己放空什麼都不想' },
-        { icon: 'leaf', text: '今晚比平常早睡半小時' }
+        { icon: 'moon', text: '趴著閉眼休息 5 分鐘' }, { icon: 'water', text: '先喝一大口溫水' },
+        { icon: 'headphones', text: '戴耳機隔絕吵雜 3 分鐘' }, { icon: 'sprout', text: '轉動脖子與肩膀放鬆' },
+        { icon: 'breeze', text: '允許自己放空什麼都不想' }, { icon: 'leaf', text: '今晚比平常早睡半小時' }
       ]
     },
     {
@@ -2270,12 +2379,9 @@ const moodApp = {
       quote: '起霧時看不清路沒關係，迷惘代表你正在認真思考。',
       tip: '【大腦卸載】腦袋太滿時，拿張紙把擔心的事一條條寫下來，只要先選「最小的一件事」處理就好。',
       chips: [
-        { icon: 'bulb', text: '只先決定接下來 10 分鐘做什麼' },
-        { icon: 'chat', text: '找信任的大人或朋友聊聊' },
-        { icon: 'breeze', text: '出去走動換個空間思考' },
-        { icon: 'water', text: '先喝水暫停鑽牛角尖' },
-        { icon: 'leaf', text: '把腦中的問號寫在紙上' },
-        { icon: 'moon', text: '告訴自己明天再想也來得及' }
+        { icon: 'bulb', text: '只先決定接下來 10 分鐘做什麼' }, { icon: 'chat', text: '找信任的大人或朋友聊聊' },
+        { icon: 'breeze', text: '出去走動換個空間思考' }, { icon: 'water', text: '先喝水暫停鑽牛角尖' },
+        { icon: 'leaf', text: '把腦中的問號寫在紙上' }, { icon: 'moon', text: '告訴自己明天再想也來得及' }
       ]
     },
     {
@@ -2286,12 +2392,9 @@ const moodApp = {
       quote: '慢慢吸氣⋯再慢慢吐氣⋯這陣雨會過去，你比想像中更有韌性。',
       tip: '【5-4-3-2-1 著地練習】把注意力從擔心的未來拉回眼前：看 5 個顏色、摸 4 種材質、聽 3 種聲音。',
       chips: [
-        { icon: 'breeze', text: '跟著做 3 輪 4-4-6 深呼吸' },
-        { icon: 'water', text: '用冷水沖手腕降溫' },
-        { icon: 'compass', text: '環顧四周找出 5 個顏色' },
-        { icon: 'headphones', text: '聽一首讓人安心的歌' },
-        { icon: 'sprout', text: '雙腳踩實地板感受支撐' },
-        { icon: 'bulb', text: '把大任務拆成最小的第一步' }
+        { icon: 'breeze', text: '跟著做 3 輪 4-4-6 深呼吸' }, { icon: 'water', text: '用冷水沖手腕降溫' },
+        { icon: 'compass', text: '環顧四周找出 5 個顏色' }, { icon: 'headphones', text: '聽一首讓人安心的歌' },
+        { icon: 'sprout', text: '雙腳踩實地板感受支撐' }, { icon: 'bulb', text: '把大任務拆成最小的第一步' }
       ]
     },
     {
@@ -2302,12 +2405,9 @@ const moodApp = {
       quote: '眼淚是心靈下的雨，哭出來沒關係，雨過後天空會慢慢放晴的。',
       tip: '【蝴蝶擁抱】雙手交叉輕放胸前，像蝴蝶翅膀一樣左右交替輕拍肩膀，告訴自己「我陪著你」。',
       chips: [
-        { icon: 'heart', text: '雙手抱胸做一次蝴蝶擁抱' },
-        { icon: 'water', text: '喝杯溫熱的水暖暖胃' },
-        { icon: 'headphones', text: '聽一首懂我心情的歌' },
-        { icon: 'moon', text: '找個安靜角落獨處 5 分鐘' },
-        { icon: 'chat', text: '找好朋友或輔導老師說說' },
-        { icon: 'leaf', text: '允許自己不必立刻振作' }
+        { icon: 'heart', text: '雙手抱胸做一次蝴蝶擁抱' }, { icon: 'water', text: '喝杯溫熱的水暖暖胃' },
+        { icon: 'headphones', text: '聽一首懂我心情的歌' }, { icon: 'moon', text: '找個安靜角落獨處 5 分鐘' },
+        { icon: 'chat', text: '找好朋友或輔導老師說說' }, { icon: 'leaf', text: '允許自己不必立刻振作' }
       ]
     },
     {
@@ -2318,12 +2418,9 @@ const moodApp = {
       quote: '你的生氣一定有原因，先讓心裡的火氣慢慢降溫一下。',
       tip: '【能量釋放】用力握緊雙拳 5 秒再瞬間鬆開，重複三次，或喝一杯冰水，幫神經系統降降溫。',
       chips: [
-        { icon: 'bolt', text: '用力握緊拳頭 5 秒再放開' },
-        { icon: 'water', text: '大口喝杯冰水或洗冷水臉' },
-        { icon: 'breeze', text: '暫時離開現場去走廊吹風' },
-        { icon: 'shredder', text: '把生氣的話丟進碎紙機' },
-        { icon: 'sprout', text: '快步走動 2 分鐘釋放能量' },
-        { icon: 'headphones', text: '戴上耳機先冷靜 5 分鐘' }
+        { icon: 'bolt', text: '用力握緊拳頭 5 秒再放開' }, { icon: 'water', text: '大口喝杯冰水或洗冷水臉' },
+        { icon: 'breeze', text: '暫時離開現場去走廊吹風' }, { icon: 'shredder', text: '把生氣的話丟進碎紙機' },
+        { icon: 'sprout', text: '快步走動 2 分鐘釋放能量' }, { icon: 'headphones', text: '戴上耳機先冷靜 5 分鐘' }
       ]
     },
     {
@@ -2334,12 +2431,9 @@ const moodApp = {
       quote: '覺得悶的時候，或許是大腦在提醒你該換個節奏了。',
       tip: '試著做一件平常不會做的小挑戰：看看窗外雲的形狀，或到結果頁戳戳音階泡泡墊！',
       chips: [
-        { icon: 'sprout', text: '起來伸展走去裝杯水' },
-        { icon: 'bubble', text: '等一下玩玩音階泡泡墊' },
-        { icon: 'sun', text: '看窗外找一朵有趣的雲' },
-        { icon: 'headphones', text: '換一首平常沒聽過的歌' },
-        { icon: 'bulb', text: '隨手在紙上塗鴉一隻小動物' },
-        { icon: 'chat', text: '找同學聊個無厘頭話題' }
+        { icon: 'sprout', text: '起來伸展走去裝杯水' }, { icon: 'bubble', text: '等一下玩玩音階泡泡墊' },
+        { icon: 'sun', text: '看窗外找一朵有趣的雲' }, { icon: 'headphones', text: '換一首平常沒聽過的歌' },
+        { icon: 'bulb', text: '隨手在紙上塗鴉一隻小動物' }, { icon: 'chat', text: '找同學聊個無厘頭話題' }
       ]
     }
   ],
@@ -2455,25 +2549,17 @@ const moodApp = {
 };
 
 /* =========================================================
-   四、音效引擎（自託管 bgm.mp3 ＋ 3 儀式音效 ＋ 頌缽 ＋ 泡泡五聲音階）
+   四、音效引擎（bgm.mp3 ＋ 3 儀式擬真音 ＋ 頌缽 ＋ 泡泡五聲音階）
    ========================================================= */
 const soundEngine = {
-  isPlaying: false,
-  userMutedManually: false,
-  usingSynth: false,
-  audioCtx: null,
-  synthTimer: null,
-  synthMaster: null,
+  isPlaying: false, userMutedManually: false, usingSynth: false,
+  audioCtx: null, synthTimer: null, synthMaster: null,
 
   getAudioContext() {
     const AudioCtx = window.AudioContext || window.webkitAudioContext;
     if (!AudioCtx) return null;
-    if (!this.audioCtx || this.audioCtx.state === 'closed') {
-      this.audioCtx = new AudioCtx();
-    }
-    if (this.audioCtx.state === 'suspended') {
-      this.audioCtx.resume().catch(() => {});
-    }
+    if (!this.audioCtx || this.audioCtx.state === 'closed') this.audioCtx = new AudioCtx();
+    if (this.audioCtx.state === 'suspended') this.audioCtx.resume().catch(() => {});
     return this.audioCtx;
   },
 
@@ -2497,10 +2583,8 @@ const soundEngine = {
     this.synthMaster = master;
 
     const chords = [
-      [261.63, 329.63, 392.00, 587.33],
-      [220.00, 261.63, 329.63, 493.88],
-      [174.61, 220.00, 261.63, 329.63],
-      [196.00, 246.94, 329.63, 392.00]
+      [261.63, 329.63, 392.00, 587.33], [220.00, 261.63, 329.63, 493.88],
+      [174.61, 220.00, 261.63, 329.63], [196.00, 246.94, 329.63, 392.00]
     ];
     let step = 0;
     const playChord = () => {
@@ -2514,8 +2598,7 @@ const soundEngine = {
         const filter = this.audioCtx.createBiquadFilter();
         osc.type = idx === notes.length - 1 ? 'sine' : 'triangle';
         osc.frequency.setValueAtTime(freq, now + idx * 0.14);
-        filter.type = 'lowpass';
-        filter.frequency.setValueAtTime(920, now);
+        filter.type = 'lowpass'; filter.frequency.setValueAtTime(920, now);
         const startAt = now + idx * 0.14;
         noteGain.gain.setValueAtTime(0.0001, startAt);
         noteGain.gain.linearRampToValueAtTime(idx === 0 ? 0.24 : 0.16, startAt + 0.45);
@@ -2570,7 +2653,6 @@ const soundEngine = {
     this.isPlaying = false; this.updateUI();
   },
 
-  // 儀式 1：碎紙機
   playShredSound() {
     const ctx = this.getAudioContext();
     if (!ctx) return;
@@ -2597,7 +2679,6 @@ const soundEngine = {
     motor.start(now); motor.stop(now + duration + 0.05);
   },
 
-  // 儀式 2：暖心營火劈啪聲
   playCampfireSound() {
     const ctx = this.getAudioContext();
     if (!ctx) return;
@@ -2619,7 +2700,6 @@ const soundEngine = {
     src.connect(lp); lp.connect(g); g.connect(ctx.destination); src.start(now);
   },
 
-  // 儀式 3：紙飛機風鈴飛翔聲
   playPlaneWhoosh() {
     const ctx = this.getAudioContext();
     if (!ctx) return;
@@ -2627,8 +2707,7 @@ const soundEngine = {
     [523.25, 659.25, 783.99, 1046.5].forEach((freq, idx) => {
       const osc = ctx.createOscillator();
       const g = ctx.createGain();
-      osc.type = 'sine';
-      osc.frequency.setValueAtTime(freq, now + idx * 0.18);
+      osc.type = 'sine'; osc.frequency.setValueAtTime(freq, now + idx * 0.18);
       g.gain.setValueAtTime(0.001, now + idx * 0.18);
       g.gain.linearRampToValueAtTime(0.11, now + idx * 0.18 + 0.06);
       g.gain.exponentialRampToValueAtTime(0.0008, now + idx * 0.18 + 1.2);
@@ -2637,34 +2716,28 @@ const soundEngine = {
     });
   },
 
-  // 頌缽柔音（4-4-6 呼吸換氣用）
   playBowlChime(freq = 396) {
     if (!moodApp.bowlEnabled) return;
     const ctx = this.getAudioContext();
     if (!ctx) return;
     const now = ctx.currentTime;
-    const osc = ctx.createOscillator();
-    const osc2 = ctx.createOscillator();
-    const g = ctx.createGain();
+    const osc = ctx.createOscillator(), osc2 = ctx.createOscillator(), g = ctx.createGain();
     osc.type = 'sine'; osc.frequency.setValueAtTime(freq, now);
     osc2.type = 'sine'; osc2.frequency.setValueAtTime(freq * 2.004, now);
     g.gain.setValueAtTime(0.0005, now);
     g.gain.linearRampToValueAtTime(0.075, now + 0.08);
     g.gain.exponentialRampToValueAtTime(0.0005, now + 2.2);
     osc.connect(g); osc2.connect(g); g.connect(ctx.destination);
-    osc.start(now); osc2.start(now);
-    osc.stop(now + 2.3); osc2.stop(now + 2.3);
+    osc.start(now); osc2.start(now); osc.stop(now + 2.3); osc2.stop(now + 2.3);
   },
 
-  // 五聲音階泡泡木琴聲
   playBubbleNote(index) {
     const ctx = this.getAudioContext();
     if (!ctx) return;
     const scale = [523.25, 587.33, 659.25, 783.99, 880.00, 1046.50, 1174.66, 1318.51];
     const freq = scale[index % scale.length];
     const now = ctx.currentTime;
-    const osc = ctx.createOscillator();
-    const g = ctx.createGain();
+    const osc = ctx.createOscillator(), g = ctx.createGain();
     osc.type = 'triangle';
     osc.frequency.setValueAtTime(freq * 0.92, now);
     osc.frequency.exponentialRampToValueAtTime(freq, now + 0.045);
@@ -2748,9 +2821,7 @@ function clearAllFormFields() {
   moodApp.warnedUnshreddedWorry = false;
 }
 
-window.addEventListener('pageshow', (event) => {
-  if (event.persisted) clearAllFormFields();
-});
+window.addEventListener('pageshow', (event) => { if (event.persisted) clearAllFormFields(); });
 
 window.addEventListener('load', () => {
   hydrateStaticIcons();
@@ -2787,10 +2858,7 @@ window.addEventListener('load', () => {
     if (errEl) errEl.classList.remove('show');
   });
 
-  document.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape') closeSuccessOverlay();
-  });
-
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeSuccessOverlay(); });
   const bgmEl = document.getElementById('bgm');
   if (bgmEl) bgmEl.addEventListener('error', () => { soundEngine.usingSynth = true; });
 
@@ -2828,9 +2896,8 @@ function initConsentOverlay() {
 
   const timer = setInterval(() => {
     timeLeft--;
-    if (timeLeft > 0) {
-      btn.textContent = `請閱讀內容 (${timeLeft})`;
-    } else {
+    if (timeLeft > 0) btn.textContent = `請閱讀內容 (${timeLeft})`;
+    else {
       clearInterval(timer);
       btn.disabled = false;
       btn.textContent = '我瞭解並同意，進入樹洞 > <';
@@ -2857,10 +2924,7 @@ function initConsentOverlay() {
 function startCheck() {
   const id = normalizeFullWidthDigits(document.getElementById('sid').value).trim();
   const name = document.getElementById('sname').value.trim();
-  if (!id || !name) {
-    showToast('請先輸入班級座號與姓名喔 (ゝ∀･)');
-    return;
-  }
+  if (!id || !name) { showToast('請先輸入班級座號與姓名喔 (ゝ∀･)'); return; }
   document.getElementById('sid').value = id;
   moodApp.user = { id, name };
 
@@ -2869,10 +2933,7 @@ function startCheck() {
   document.getElementById('battery-title').innerHTML = `${renderHandIcon('bolt', 19)}<span><b>${safeName}</b> 的身體能量電池（體力）</span>`;
   document.getElementById('final-prompt').innerHTML = `${renderHandIcon('chat', 19)}<span><b>${safeName}</b>，還想跟老師說什麼嗎？</span>`;
 
-  if (!soundEngine.isPlaying && !soundEngine.userMutedManually) {
-    soundEngine.start(true);
-  }
-
+  if (!soundEngine.isPlaying && !soundEngine.userMutedManually) soundEngine.start(true);
   renderEmotions();
   switchStep(1);
 }
@@ -2884,9 +2945,7 @@ function renderEmotions() {
     const btn = document.createElement('button');
     btn.type = 'button';
     btn.className = 'btn-mood';
-    if (moodApp.data.emotion && moodApp.data.emotion.id === e.id) {
-      btn.classList.add('selected');
-    }
+    if (moodApp.data.emotion && moodApp.data.emotion.id === e.id) btn.classList.add('selected');
     btn.innerHTML = `${renderHandIcon(e.iconKey)}<span class="mood-label">${escapeHTML(e.label)}</span><span class="mood-weather-tag">${escapeHTML(e.weather)}</span>`;
     btn.onclick = () => selectEmotion(e, btn);
     grid.appendChild(btn);
@@ -2909,7 +2968,6 @@ function selectEmotion(emotion, btn) {
   document.querySelectorAll('.btn-mood').forEach((b) => b.classList.remove('selected'));
   btn.classList.add('selected');
 
-  // 展開 27 細膩子情緒抽屜
   const drawer = document.getElementById('submood-drawer');
   const prompt = document.getElementById('submood-prompt');
   const chipsEl = document.getElementById('submood-chips');
@@ -2936,11 +2994,8 @@ function selectEmotion(emotion, btn) {
 
 function proceedToStep2() {
   const emotion = moodApp.data.emotion;
-  if (!emotion) {
-    showToast('請先選一個心情喔');
-    return;
-  }
-  document.getElementById('step2-title').innerHTML = `<span>今日氣象：${escapeHTML(emotion.weather)}</span>${renderHandIcon(emotion.iconKey, 44, 'hd-title-mood-svg')}`;
+  if (!emotion) { showToast('請先選一個心情喔'); return; }
+  document.getElementById('step2-title').innerHTML = `<span>今日氣象：${escapeHTML(emotion.weather)}</span>${renderHandIcon(emotion.iconKey, 48, 'hd-title-mood-svg')}`;
   const subCaption = document.getElementById('step2-submood-caption');
   subCaption.textContent = moodApp.data.subMood
     ? `此刻的細膩感受：「${moodApp.data.subMood}」・量量看心情溫度與電量吧`
@@ -2954,31 +3009,43 @@ function proceedToStep2() {
 }
 
 /* =========================================================
-   七、步驟二：強度、10格發光電池、情緒專屬靈感、3大釋放儀式
+   七、步驟二：動態圖示滑桿、10格流光電池、專屬靈感、3大動態劇場
    ========================================================= */
 function updateSlider(val) {
   const num = Number(val);
   moodApp.data.intensity = num;
   const readout = document.getElementById('slider-text');
+  const liveIcon = document.getElementById('slider-live-icon');
   const isPositive = moodApp.data.emotion && moodApp.data.emotion.tone === 'positive';
 
-  let desc = '';
+  let desc = '', iconKey = 'cloud';
   if (isPositive) {
-    if (num <= 2) desc = '淡淡的好心情';
-    else if (num <= 4) desc = '溫溫的、很舒服';
-    else if (num <= 6) desc = '蠻有感的！';
-    else if (num <= 8) desc = '非常飽滿開心';
-    else desc = '滿到要溢出來了！';
+    if (num <= 2) { desc = '淡淡的好心情'; iconKey = 'sprout'; }
+    else if (num <= 4) { desc = '溫溫的、很舒服'; iconKey = 'breeze'; }
+    else if (num <= 6) { desc = '蠻有感的！'; iconKey = 'sun'; }
+    else if (num <= 8) { desc = '非常飽滿開心'; iconKey = 'sun'; }
+    else { desc = '滿到要溢出來了！'; iconKey = 'sparkle'; }
     readout.style.color = num >= 8 ? '#c57556' : 'var(--primary-hover)';
   } else {
-    if (num <= 2) desc = '輕輕的';
-    else if (num <= 4) desc = '有一點點';
-    else if (num <= 6) desc = '蠻明顯的';
-    else if (num <= 8) desc = '感覺很沉重';
-    else desc = '快要滿出來了';
+    if (num <= 2) { desc = '輕輕的'; iconKey = 'breeze'; }
+    else if (num <= 4) { desc = '有一點點'; iconKey = 'cloud'; }
+    else if (num <= 6) { desc = '蠻明顯的'; iconKey = 'cloud'; }
+    else if (num <= 8) { desc = '感覺很沉重'; iconKey = 'water'; }
+    else { desc = '快要滿出來了'; iconKey = 'bolt'; }
     readout.style.color = num >= 8 ? 'var(--danger)' : (num >= 6 ? 'var(--accent-hover)' : 'var(--primary-hover)');
   }
   readout.textContent = `心情強度：${num}（${desc}）`;
+  if (liveIcon) liveIcon.innerHTML = renderHandIcon(iconKey, 22);
+}
+
+function setBatteryLevel(val) {
+  const slider = document.getElementById('battery-level');
+  if (slider) slider.value = String(val);
+  updateBattery(val);
+  const idx = Math.max(0, Math.min(9, Math.round(val / 10) - 1));
+  if (typeof soundEngine !== 'undefined' && soundEngine.playBubbleNote) {
+    soundEngine.playBubbleNote(idx);
+  }
 }
 
 function updateBattery(val) {
@@ -2990,15 +3057,10 @@ function updateBattery(val) {
   const litCount = Math.round(num / 10);
 
   let fillColor = '#48a868', textColor = '#1e5e38', statusText = '元氣滿滿！';
-  if (num <= 20) {
-    fillColor = '#e06666'; textColor = '#b22b2b'; statusText = '快沒電了，先讓自己喘口氣';
-  } else if (num <= 40) {
-    fillColor = '#e69153'; textColor = '#a8531b'; statusText = '有點累了，別太勉強自己';
-  } else if (num <= 60) {
-    fillColor = '#e5bc4b'; textColor = '#946200'; statusText = '電量剩一半，慢慢來就好';
-  } else if (num <= 80) {
-    fillColor = '#66b57d'; textColor = '#276749'; statusText = '還保有不錯的能量';
-  }
+  if (num <= 20) { fillColor = '#e06666'; textColor = '#b22b2b'; statusText = '快沒電了，先讓自己喘口氣'; }
+  else if (num <= 40) { fillColor = '#e69153'; textColor = '#a8531b'; statusText = '有點累了，別太勉強自己'; }
+  else if (num <= 60) { fillColor = '#e5bc4b'; textColor = '#946200'; statusText = '電量剩一半，慢慢來就好'; }
+  else if (num <= 80) { fillColor = '#66b57d'; textColor = '#276749'; statusText = '還保有不錯的能量'; }
 
   cells.forEach((cell, idx) => {
     const isLit = idx < litCount;
@@ -3006,21 +3068,13 @@ function updateBattery(val) {
     cell.style.backgroundColor = isLit ? fillColor : '#edf2f7';
   });
   if (shell) shell.classList.toggle('low-pulse', num > 0 && num <= 20);
-  if (text) {
-    text.style.color = textColor;
-    text.textContent = `${num}%・${statusText}`;
-  }
+  if (text) { text.style.color = textColor; text.textContent = `${num}%・${statusText}`; }
 }
 
 function toggleDrainTag(btn, tag) {
   const idx = moodApp.data.drainTags.indexOf(tag);
-  if (idx === -1) {
-    moodApp.data.drainTags.push(tag);
-    btn.classList.add('selected');
-  } else {
-    moodApp.data.drainTags.splice(idx, 1);
-    btn.classList.remove('selected');
-  }
+  if (idx === -1) { moodApp.data.drainTags.push(tag); btn.classList.add('selected'); }
+  else { moodApp.data.drainTags.splice(idx, 1); btn.classList.remove('selected'); }
 }
 
 function renderSmallStepChips() {
@@ -3029,31 +3083,22 @@ function renderSmallStepChips() {
   const emotion = moodApp.data.emotion || moodApp.emotions[0];
   const pool = emotion.chips || [];
   container.innerHTML = '';
-
   const showCount = Math.min(4, pool.length);
   for (let i = 0; i < showCount; i++) {
     const item = pool[(moodApp.chipOffset + i) % pool.length];
     const btn = document.createElement('button');
-    btn.type = 'button';
-    btn.className = 'chip-btn';
+    btn.type = 'button'; btn.className = 'chip-btn';
     btn.innerHTML = `${renderHandIcon(item.icon, 16)}<span>${escapeHTML(item.text)}</span>`;
     btn.onclick = () => appendSmallStep(item.text);
     container.appendChild(btn);
   }
 }
-
-function shuffleSmallStepChips() {
-  moodApp.chipOffset += 2;
-  renderSmallStepChips();
-}
+function shuffleSmallStepChips() { moodApp.chipOffset += 2; renderSmallStepChips(); }
 
 function appendSmallStep(phrase) {
   const area = document.getElementById('small-step-note');
   const current = area.value.trim();
-  if (current.includes(phrase)) {
-    showToast('已經加在清單裡囉');
-    return;
-  }
+  if (current.includes(phrase)) { showToast('已經加在清單裡囉'); return; }
   area.value = current ? `${current}、${phrase}` : phrase;
   area.focus();
 }
@@ -3064,7 +3109,6 @@ function syncTalkHighlight() {
   if (label && cb) label.classList.toggle('checked', cb.checked);
 }
 
-/* === 3 模式煩惱釋放儀式 === */
 const RITUAL_META = {
   shredder: {
     tag: '碎紙機',
@@ -3103,11 +3147,7 @@ function runReleaseRitual() {
   if (moodApp.isReleasing) return;
   const textarea = document.getElementById('worry-text');
   const text = textarea.value.trim();
-  if (!text) {
-    showToast('先寫點想釋放的煩惱再開始儀式吧？');
-    textarea.focus();
-    return;
-  }
+  if (!text) { showToast('先寫點想釋放的煩惱再開始儀式吧？'); textarea.focus(); return; }
 
   moodApp.isReleasing = true;
   moodApp.warnedUnshreddedWorry = false;
@@ -3126,15 +3166,12 @@ function runReleaseRitual() {
   if (wasMusicPlaying) soundEngine.pause();
 
   const displayStr = text.length > 62 ? `${text.slice(0, 62)}⋯` : text;
-
   moodApp.data.note += ` [${meta.tag}: ${text}]`;
   moodApp.releaseCount += 1;
   textarea.value = '';
   updateCharCounter('worry-text', 'worry-char-counter', 300);
   const countBadge = document.getElementById('shred-count-badge');
-  if (countBadge) {
-    countBadge.innerHTML = `${renderHandIcon('sparkle', 15)}<span>已釋放 ${moodApp.releaseCount} 個煩惱</span>`;
-  }
+  if (countBadge) countBadge.innerHTML = `${renderHandIcon('sparkle', 15)}<span>已釋放 ${moodApp.releaseCount} 個煩惱</span>`;
 
   let totalMs = 3500;
   if (mode === 'shredder') {
@@ -3151,9 +3188,7 @@ function runReleaseRitual() {
       light.classList.add('active');
       bodyEl.classList.add('vibrating');
       soundEngine.playShredSound();
-      for (let i = 0; i < 40; i++) {
-        setTimeout(() => createRealStrip(stripsZone), Math.random() * 1650);
-      }
+      for (let i = 0; i < 48; i++) setTimeout(() => createRealStrip(stripsZone), Math.random() * 1700);
     }, 620);
     setTimeout(() => {
       light.classList.remove('active');
@@ -3162,7 +3197,7 @@ function runReleaseRitual() {
       stripsZone.innerHTML = '';
     }, totalMs);
   } else if (mode === 'campfire') {
-    totalMs = 3200;
+    totalMs = 3250;
     const noteEl = document.getElementById('campfire-note');
     const stage = document.getElementById('campfire-stage');
     noteEl.textContent = displayStr;
@@ -3170,42 +3205,43 @@ function runReleaseRitual() {
     void noteEl.offsetWidth;
     soundEngine.playCampfireSound();
     setTimeout(() => noteEl.classList.add('burning'), 220);
-    for (let i = 0; i < 28; i++) {
+    for (let i = 0; i < 40; i++) {
       setTimeout(() => {
         const dot = document.createElement('div');
         dot.className = 'ember-dot';
-        dot.style.left = `${38 + Math.random() * 24}%`;
-        dot.style.setProperty('--dx', `${(Math.random() - 0.5) * 140}px`);
-        dot.style.animation = `riseEmber ${1.2 + Math.random() * 1.1}s ease-out forwards`;
+        dot.style.left = `${34 + Math.random() * 32}%`;
+        dot.style.backgroundColor = i % 3 === 0 ? '#fef08a' : '#f6ad55';
+        dot.style.setProperty('--dx', `${(Math.random() - 0.5) * 165}px`);
+        dot.style.animation = `riseEmber ${1.1 + Math.random() * 1.2}s ease-out forwards`;
         stage.appendChild(dot);
         setTimeout(() => dot.remove(), 2400);
-      }, 400 + Math.random() * 1700);
+      }, 360 + Math.random() * 1800);
     }
     setTimeout(() => noteEl.classList.remove('burning'), totalMs);
   } else {
-    totalMs = 3100;
+    totalMs = 3150;
     const plane = document.getElementById('plane-svg');
     const preview = document.getElementById('plane-note-preview');
     const stage = document.getElementById('plane-stage');
     preview.textContent = `「${displayStr}」`;
-    preview.style.opacity = '1';
+    preview.classList.remove('folded');
     plane.classList.remove('flying');
     void plane.offsetWidth;
     soundEngine.playPlaneWhoosh();
     setTimeout(() => {
+      preview.classList.add('folded');
       plane.classList.add('flying');
-      preview.style.opacity = '0.15';
-    }, 220);
-    for (let i = 0; i < 20; i++) {
+    }, 240);
+    for (let i = 0; i < 24; i++) {
       setTimeout(() => {
         const star = document.createElement('div');
         star.className = 'star-dust';
-        star.style.left = `${15 + i * 3.8 + Math.random() * 6}%`;
-        star.style.top = `${72 - i * 2.8 + (Math.random() - 0.5) * 12}%`;
-        star.style.animation = 'twinkleFade 1.2s ease-out forwards';
+        star.style.left = `${14 + i * 3.4 + Math.random() * 5}%`;
+        star.style.top = `${74 - i * 2.6 + (Math.random() - 0.5) * 10}%`;
+        star.style.animation = 'twinkleFade 1.25s ease-out forwards';
         stage.appendChild(star);
-        setTimeout(() => star.remove(), 1300);
-      }, 260 + i * 95);
+        setTimeout(() => star.remove(), 1350);
+      }, 280 + i * 85);
     }
     setTimeout(() => plane.classList.remove('flying'), totalMs);
   }
@@ -3224,12 +3260,12 @@ function runReleaseRitual() {
 function createRealStrip(container) {
   const strip = document.createElement('div');
   strip.className = 'shred-strip';
-  strip.style.left = `${6 + Math.random() * 88}%`;
-  strip.style.height = `${22 + Math.random() * 28}px`;
+  strip.style.left = `${5 + Math.random() * 90}%`;
+  strip.style.height = `${22 + Math.random() * 30}px`;
   strip.style.width = `${4 + Math.random() * 4}px`;
-  strip.style.setProperty('--rot', `${(Math.random() - 0.5) * 540}deg`);
-  strip.style.backgroundColor = Math.random() > 0.4 ? '#fffef9' : '#ede7db';
-  strip.style.animation = `fallStrip ${1.1 + Math.random() * 0.8}s cubic-bezier(0.25, 0.8, 0.45, 1) forwards`;
+  strip.style.setProperty('--rot', `${(Math.random() - 0.5) * 580}deg`);
+  strip.style.backgroundColor = Math.random() > 0.35 ? '#fffef9' : '#ede7db';
+  strip.style.animation = `fallStrip ${1.05 + Math.random() * 0.85}s cubic-bezier(0.25, 0.8, 0.45, 1) forwards`;
   container.appendChild(strip);
 }
 
@@ -3243,11 +3279,7 @@ function closeSuccessOverlay() {
    ========================================================= */
 function processStep2() {
   if (moodApp.isSubmitting) return;
-  if (!moodApp.data.emotion) {
-    showToast('請先選一個心情喔');
-    switchStep(1);
-    return;
-  }
+  if (!moodApp.data.emotion) { showToast('請先選一個心情喔'); switchStep(1); return; }
 
   const pendingWorry = document.getElementById('worry-text').value.trim();
   if (pendingWorry && !moodApp.warnedUnshreddedWorry) {
@@ -3309,13 +3341,9 @@ function renderRiskList() {
       const item = document.createElement('label');
       item.className = q.isRedFlag ? 'risk-item red-flag' : 'risk-item';
       const cb = document.createElement('input');
-      cb.type = 'checkbox';
-      cb.dataset.idx = String(q.idx);
+      cb.type = 'checkbox'; cb.dataset.idx = String(q.idx);
       if (q.isRedFlag) cb.dataset.red = 'true';
-      if (prevChecked.has(q.idx)) {
-        cb.checked = true;
-        item.classList.add('checked');
-      }
+      if (prevChecked.has(q.idx)) { cb.checked = true; item.classList.add('checked'); }
       cb.addEventListener('change', () => {
         item.classList.toggle('checked', cb.checked);
         const selected = [];
@@ -3327,8 +3355,7 @@ function renderRiskList() {
       const span = document.createElement('span');
       if (q.isRedFlag) {
         const b = document.createElement('b');
-        b.style.color = 'var(--danger-hover)';
-        b.textContent = q.text;
+        b.style.color = 'var(--danger-hover)'; b.textContent = q.text;
         span.appendChild(b);
       } else {
         span.textContent = q.text;
@@ -3344,8 +3371,7 @@ function submitRisk() {
   if (moodApp.isSubmitting) return;
   let score = 0, isRed = false;
   document.querySelectorAll('#risk-list input:checked').forEach((cb) => {
-    score++;
-    if (cb.dataset.red === 'true') isRed = true;
+    score++; if (cb.dataset.red === 'true') isRed = true;
   });
   const isHighRisk = isRed || score >= 5;
   moodApp.data.risk = { count: score, isRed, isHigh: isHighRisk };
@@ -3353,14 +3379,14 @@ function submitRisk() {
 }
 
 /* =========================================================
-   九、步驟四：個人化明信片、3合1急救百寶箱、30樹洞、36張3D維他命卡
+   九、步驟四：航空郵戳明信片、蓮花曼陀羅呼吸、描繪著地、微粒泡泡、燙金 3D 卡
    ========================================================= */
 function buildTailoredAdvice(emotion, intensity, battery) {
   if (battery <= 20 && emotion.tone !== 'positive') {
     return `【緊急充電建議】你現在體力剩 ${battery}%，先不用逼自己立刻變好或把所有事情做完；今天先給自己「最低耗能模式」，喝點溫水、能休息就先休息。`;
   }
   if (emotion.id === 'anxious' && intensity >= 8) {
-    return '【即時降速計畫】當焦慮衝到高點時，腦袋會一直快轉；現在先用下方「4-4-6 呼吸」或「5-4-3-2-1 著地」把身體先安穩下來。';
+    return '【即時降速計畫】當焦慮衝到高點時，腦袋會一直快轉；現在先用下方「4-4-6 蓮花呼吸」或「5-4-3-2-1 著地」把身體先安穩下來。';
   }
   if (emotion.id === 'sad' && intensity >= 7) {
     return '【溫柔陪伴任務】這陣雨下得有點大，不需要假裝沒事。試著做一次蝴蝶擁抱，或點開下方音階泡泡墊讓思緒慢下來。';
@@ -3410,10 +3436,7 @@ function finish(isHighRisk) {
   } else {
     if (toolkitCard) toolkitCard.classList.remove('featured');
     if (typeof confetti === 'function') {
-      confetti({
-        particleCount: 110, spread: 75, origin: { y: 0.6 },
-        colors: ['#86a7cf', '#9eb88b', '#e5a385', '#f2d07a']
-      });
+      confetti({ particleCount: 115, spread: 78, origin: { y: 0.6 }, colors: ['#86a7cf', '#9eb88b', '#e5a385', '#f2d07a'] });
     }
 
     const subHtml = subMood ? `<span class="meta-pill warm">${escapeHTML(subMood)}</span>` : '';
@@ -3425,7 +3448,7 @@ function finish(isHighRisk) {
         ${renderTreeHoleStamp()}
         <div class="postcard-top">
           ${renderHandIcon(emotion.iconKey, 52, 'hd-title-mood-svg')}
-          <div style="padding-right: 54px;">
+          <div style="padding-right: 58px;">
             <h2 style="text-align:left; font-size:1.25rem; margin:0; color:var(--primary-hover);" tabindex="-1">收到 ${safeName} 的氣象明信片</h2>
             <div style="font-size:0.82rem; color:var(--text-light); margin-top:2px;">今日天氣：${escapeHTML(emotion.weather)}・${escapeHTML(emotion.label)}</div>
           </div>
@@ -3433,8 +3456,7 @@ function finish(isHighRisk) {
         <div class="postcard-meta-pills">
           <span class="meta-pill">強度 ${intensity} / 10</span>
           <span class="meta-pill sage">體力電量 ${battery}%</span>
-          ${subHtml}
-          ${drainHtml}
+          ${subHtml}${drainHtml}
         </div>
         <p class="postcard-quote">「${escapeHTML(emotion.quote)}」</p>
         ${pledgeHtml}
@@ -3452,7 +3474,6 @@ function finish(isHighRisk) {
   setTimeout(() => { moodApp.isSubmitting = false; }, 600);
 }
 
-/* === 3合1 情緒急救百寶箱控制 === */
 function switchToolkit(paneName) {
   if (paneName !== 'breath') breathingCtrl.stop();
   document.querySelectorAll('.toolkit-tab').forEach((t) => t.classList.toggle('active', t.dataset.pane === paneName));
@@ -3460,8 +3481,7 @@ function switchToolkit(paneName) {
 }
 
 const breathingCtrl = {
-  active: false, timers: [], tickInterval: null, cycles: 0,
-  circumference: 414.7,
+  active: false, timers: [], tickInterval: null, cycles: 0, circumference: 490.1,
 
   setArcProgress(fraction) {
     const arc = document.getElementById('breath-progress-arc');
@@ -3474,12 +3494,12 @@ const breathingCtrl = {
     this.timers = [];
     if (this.tickInterval) { clearInterval(this.tickInterval); this.tickInterval = null; }
     const circle = document.getElementById('breath-circle');
-    const halo = document.getElementById('breath-halo');
+    const lotus = document.getElementById('lotus-svg');
     const phaseEl = document.getElementById('breath-phase');
     const secEl = document.getElementById('breath-sec');
     const btn = document.getElementById('btn-breath-toggle');
     if (circle) circle.className = 'breath-circle';
-    if (halo) halo.className = 'breath-halo';
+    if (lotus) lotus.setAttribute('class', 'lotus-svg');
     if (phaseEl) phaseEl.textContent = '準備';
     if (secEl) secEl.textContent = '';
     if (btn) btn.textContent = '開始放鬆呼吸';
@@ -3508,23 +3528,23 @@ const breathingCtrl = {
   runCycle() {
     if (!this.active) return;
     const circle = document.getElementById('breath-circle');
-    const halo = document.getElementById('breath-halo');
+    const lotus = document.getElementById('lotus-svg');
     const phaseEl = document.getElementById('breath-phase');
     const cue = document.getElementById('breath-cue');
 
     circle.className = 'breath-circle inhale';
-    halo.className = 'breath-halo inhale';
+    if (lotus) lotus.setAttribute('class', 'lotus-svg inhale');
     phaseEl.textContent = '吸氣';
-    cue.textContent = '用鼻子慢慢吸氣⋯';
+    cue.textContent = '隨著蓮花綻放，用鼻子慢慢吸氣⋯';
     soundEngine.playBowlChime(396);
     this.startCountdown(4, 0, 4 / 14);
 
     this.timers.push(setTimeout(() => {
       if (!this.active) return;
       circle.className = 'breath-circle hold';
-      halo.className = 'breath-halo hold';
+      if (lotus) lotus.setAttribute('class', 'lotus-svg hold');
       phaseEl.textContent = '停留';
-      cue.textContent = '輕輕停留一下⋯';
+      cue.textContent = '輕輕停留一下，感受平靜⋯';
       soundEngine.playBowlChime(440);
       this.startCountdown(4, 4 / 14, 4 / 14);
     }, 4000));
@@ -3532,9 +3552,9 @@ const breathingCtrl = {
     this.timers.push(setTimeout(() => {
       if (!this.active) return;
       circle.className = 'breath-circle exhale';
-      halo.className = 'breath-halo exhale';
+      if (lotus) lotus.setAttribute('class', 'lotus-svg exhale');
       phaseEl.textContent = '吐氣';
-      cue.textContent = '像吹熄蠟燭一樣慢慢吐氣⋯';
+      cue.textContent = '跟著花瓣輕輕收合，慢慢吐氣⋯';
       soundEngine.playBowlChime(330);
       this.startCountdown(6, 8 / 14, 6 / 14);
     }, 8000));
@@ -3556,35 +3576,41 @@ const breathingCtrl = {
   }
 };
 
-function toggleBreathing() {
-  if (breathingCtrl.active) breathingCtrl.stop();
-  else breathingCtrl.start();
-}
-
+function toggleBreathing() { if (breathingCtrl.active) breathingCtrl.stop(); else breathingCtrl.start(); }
 function toggleBowlChime() {
   moodApp.bowlEnabled = !moodApp.bowlEnabled;
   const btn = document.getElementById('btn-bowl-toggle');
   if (btn) btn.textContent = moodApp.bowlEnabled ? '頌缽柔音：開' : '頌缽柔音：關';
 }
 
-/* === 工具 2：5-4-3-2-1 感官著地 === */
 function initGroundingChecklist() {
   const list = document.getElementById('ground-list');
+  const progFill = document.getElementById('ground-progress-fill');
   if (!list) return;
   list.innerHTML = '';
+  if (progFill) progFill.style.width = '0%';
+
   moodApp.groundingSteps.forEach((step, idx) => {
     const btn = document.createElement('button');
     btn.type = 'button';
     btn.className = 'ground-item';
-    btn.innerHTML = `<span class="ground-badge">${step.n}</span><span class="ground-text"><b>${step.sense}：</b>${escapeHTML(step.text)}</span>`;
+    btn.innerHTML = `
+      <span class="ground-badge">
+        <span class="ground-num">${step.n}</span>
+      </span>
+      <span class="ground-text" style="flex:1;"><b>${step.sense}：</b>${escapeHTML(step.text)}</span>
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+        <path class="ground-check-path" d="M5 13l4.5 4.5L19 7.5" stroke="#4f643f" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>`;
     btn.onclick = () => {
       btn.classList.toggle('done');
       soundEngine.playBubbleNote(idx);
-      const doneAll = list.querySelectorAll('.ground-item.done').length === moodApp.groundingSteps.length;
-      if (doneAll) {
+      const doneCount = list.querySelectorAll('.ground-item.done').length;
+      if (progFill) progFill.style.width = `${(doneCount / moodApp.groundingSteps.length) * 100}%`;
+      if (doneCount === moodApp.groundingSteps.length) {
         showToast('太棒了！你已經成功把自己帶回安穩的當下');
         if (typeof confetti === 'function') {
-          confetti({ particleCount: 40, spread: 60, origin: { y: 0.7 }, colors: ['#9eb88b', '#86a7cf', '#f2d07a'] });
+          confetti({ particleCount: 45, spread: 64, origin: { y: 0.7 }, colors: ['#9eb88b', '#86a7cf', '#f2d07a'] });
         }
       }
     };
@@ -3592,7 +3618,6 @@ function initGroundingChecklist() {
   });
 }
 
-/* === 工具 3：五聲音階療癒泡泡墊 === */
 const BUBBLE_PALETTE = [
   ['#c5def5', '#8fb2d9'], ['#cbe0be', '#97b585'], ['#f6d4c4', '#de9c7f'], ['#f7e3a8', '#dfc066'],
   ['#dcd2f2', '#aba0d1'], ['#c9e6e0', '#8bbab0'], ['#f8d4d4', '#e09a9a'], ['#d3e6f7', '#95b9dc'],
@@ -3605,14 +3630,17 @@ function initPopBubbles() {
   tray.innerHTML = '';
   BUBBLE_PALETTE.forEach(([light, deep], idx) => {
     const b = document.createElement('button');
-    b.type = 'button';
-    b.className = 'pop-bubble';
+    b.type = 'button'; b.className = 'pop-bubble';
     b.setAttribute('aria-label', `療癒泡泡 ${idx + 1}`);
     b.style.setProperty('--b-color', light);
     b.style.setProperty('--b-deep', deep);
     b.onclick = () => {
-      b.classList.toggle('popped');
+      const nowPopped = b.classList.toggle('popped');
       soundEngine.playBubbleNote(idx);
+      if (nowPopped) {
+        const rect = b.getBoundingClientRect();
+        spawnSparkBurst(rect.left + rect.width / 2, rect.top + rect.height / 2, [light, deep, '#f6d58a'], 7);
+      }
       if (tray.querySelectorAll('.pop-bubble.popped').length === BUBBLE_PALETTE.length) {
         showToast('12 顆泡泡全部戳完囉！隨時可以再吹回來');
       }
@@ -3626,17 +3654,14 @@ function resetBubbles() {
   soundEngine.playBubbleNote(5);
 }
 
-/* === 30 則情緒共鳴神秘樹洞 === */
 function refreshPeerQuote(preferCurrentMood = false) {
   const quotes = moodApp.peerQuotes;
   const moodId = moodApp.data.emotion ? moodApp.data.emotion.id : '';
   let poolIndices = quotes.map((_, i) => i);
-
   if (preferCurrentMood && moodId) {
     const matched = poolIndices.filter((i) => quotes[i].mood === moodId);
     if (matched.length > 0) poolIndices = matched;
   }
-
   let pick = poolIndices[Math.floor(Math.random() * poolIndices.length)];
   if (poolIndices.length > 1 && pick === moodApp.lastPeerIdx) {
     pick = poolIndices[(poolIndices.indexOf(pick) + 1) % poolIndices.length];
@@ -3644,33 +3669,30 @@ function refreshPeerQuote(preferCurrentMood = false) {
   moodApp.lastPeerIdx = pick;
   const item = quotes[pick];
   document.getElementById('tree-hole-msg').textContent = `「${item.text}」`;
-
   const badge = document.getElementById('peer-mood-badge');
   if (badge) badge.textContent = item.mood === moodId ? '為你此刻的心情特別挑選的共鳴' : '來自校園某個角落的溫暖悄悄話';
-
   const reactBtn = document.getElementById('btn-glow-react');
   const label = document.getElementById('glow-label');
   if (reactBtn) reactBtn.classList.remove('sent');
   if (label) label.textContent = '我也懂・送出微光';
 }
 
-function sendPeerGlow() {
+function sendPeerGlow(e) {
   const btn = document.getElementById('btn-glow-react');
   const label = document.getElementById('glow-label');
   if (!btn || btn.classList.contains('sent')) return;
   btn.classList.add('sent');
   if (label) label.textContent = '已送出一份微光';
+  const rect = btn.getBoundingClientRect();
+  spawnSparkBurst(rect.left + rect.width / 2, rect.top + rect.height / 2, ['#f6d58a', '#fae29f', '#eb9d8e', '#a8c28e'], 9);
   soundEngine.playBubbleNote(4);
   showToast('這份微光已留在樹洞裡溫暖下一位同學');
 }
 
-/* === 36 張 4 主題手繪 3D 心靈維他命卡 === */
 function pickRandomVitamin() {
   const list = moodApp.vitamins;
   let idx = Math.floor(Math.random() * list.length);
-  if (list.length > 1 && idx === moodApp.lastVitaminIdx) {
-    idx = (idx + 1) % list.length;
-  }
+  if (list.length > 1 && idx === moodApp.lastVitaminIdx) idx = (idx + 1) % list.length;
   moodApp.lastVitaminIdx = idx;
   return { item: list[idx], num: idx + 1 };
 }
@@ -3694,7 +3716,7 @@ function drawVitamin() {
   document.getElementById('vitamin-redraw-row').classList.add('show');
   soundEngine.playBubbleNote(3);
   if (typeof confetti === 'function') {
-    confetti({ particleCount: 28, spread: 50, origin: { y: 0.7 }, scalar: 0.72, colors: ['#f2d07a', '#9eb88b', '#e5a385'] });
+    confetti({ particleCount: 30, spread: 54, origin: { y: 0.7 }, scalar: 0.72, colors: ['#f2d07a', '#9eb88b', '#e5a385'] });
   }
 }
 
@@ -3756,10 +3778,7 @@ function postRecordToCloud(record, isRetry = false) {
   });
 }
 
-function retrySaveData() {
-  if (!moodApp.lastUnsyncedRecord) return;
-  postRecordToCloud(moodApp.lastUnsyncedRecord, true);
-}
+function retrySaveData() { if (moodApp.lastUnsyncedRecord) postRecordToCloud(moodApp.lastUnsyncedRecord, true); }
 
 function saveData(isHighRisk) {
   let riskLabel = '🟢 一般';
@@ -3788,7 +3807,6 @@ function saveData(isHighRisk) {
     risk: riskLabel,
     note: noteParts.join(' ')
   };
-
   postRecordToCloud(record, false);
 }
 
@@ -3802,11 +3820,7 @@ function sendFinalMsg(btn) {
   const textarea = document.getElementById('final-msg');
   const errHint = document.getElementById('final-error-hint');
   const msg = textarea.value.trim();
-  if (!msg) {
-    showToast('內容還是空的喔～');
-    textarea.focus();
-    return;
-  }
+  if (!msg) { showToast('內容還是空的喔～'); textarea.focus(); return; }
   if (errHint) errHint.classList.remove('show');
 
   if (typeof navigator !== 'undefined' && navigator.onLine === false) {
@@ -3832,10 +3846,7 @@ function sendFinalMsg(btn) {
     method: 'POST', mode: 'no-cors', keepalive: true,
     headers: { 'Content-Type': 'text/plain;charset=utf-8' },
     body: JSON.stringify(updateData)
-  }).catch((err) => {
-    console.error('雲端補留言失敗：', err);
-    sendFailed = true;
-  });
+  }).catch((err) => { console.error('雲端補留言失敗：', err); sendFailed = true; });
 
   const timeoutPromise = new Promise((resolve) => setTimeout(resolve, 4000));
 
@@ -3860,7 +3871,7 @@ function sendFinalMsg(btn) {
 }
 
 /* =========================================================
-   十一、步驟導覽與無痕清空重置
+   十一、步驟導覽（含成長藤蔓進度線）與無痕清空
    ========================================================= */
 const STEP_LABELS = {
   0: '步驟 1 / 4・進入樹洞',
@@ -3884,6 +3895,11 @@ function switchStep(n) {
     d.classList.toggle('active', i === visualDot);
     d.classList.toggle('done', i < visualDot);
   });
+  const vineFill = document.getElementById('vine-line-fill');
+  if (vineFill) {
+    const pct = (visualDot / 3) * 100;
+    vineFill.style.width = `calc(${pct}% - ${visualDot === 3 ? 24 : 12}px)`;
+  }
   const labelEl = document.getElementById('progress-label');
   if (labelEl) labelEl.textContent = STEP_LABELS[n] || '';
   window.scrollTo({ top: 0, behavior: 'smooth' });
